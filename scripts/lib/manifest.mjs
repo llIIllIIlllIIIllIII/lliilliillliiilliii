@@ -716,3 +716,26 @@ export function validateManifest(
 
   return issues;
 }
+
+/**
+ * Throws a ManifestValidationError when validation finds any issues.
+ */
+export function assertValidManifest(manifest, options = {}) {
+  const issues = validateManifest(manifest, options);
+
+  if (issues.length > 0) {
+    throw new ManifestValidationError(issues);
+  }
+
+  return manifest;
+}
+
+/**
+ * Reads, validates, and returns the checked-in profile manifest.
+ */
+export function loadManifest(options = {}) {
+  const manifest = readManifest(options);
+  assertValidManifest(manifest, options);
+
+  return manifest;
+}
