@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "name": "yuka-wi-profile",
+  "readme": "README.md",
+  "themes": [
+    {
+      "name": "dark",
+      "media": "(prefers-color-scheme: dark)"
+    },
+    {
+      "name": "light",
+      "media": "(prefers-color-scheme: light)"
+    }
+  ],
+  "defaultTheme": "dark",
+  "assets": [
+    {
+      "id": "hero",
+      "kind": "hero",
+      "title": "Yuka Wi",
+      "ariaLabel": "Yuka Wi GitHub Profile Hero",
+      "variants": {
+        "default": {
+          "path": "profile-hero.svg",
+          "width": 900,
+          "height": 310
+        }
+      },
+      "readme": {
+        "anchor": "https://github.com/lliilliillliiilliii",
+        "alt": "Yuka Wi",
+        "width": "100%"
+      }
+    },
+    {
+      "id": "card-1",
+      "kind": "card",
+      "order": 1,
+      "title": "CANVASFLOW",
+      "tagline": "把一句话，画成一张图。",
+      "ariaLabel": "CANVASFLOW",
+      "variants": {
+        "dark": {
+          "path": "profile-card-1-dark.svg",
+          "width": 284,
+          "height": 316
+        },
+        "light": {
+          "path": "profile-card-1-light.svg",
+          "width": 284,
+          "height": 316
+        }
+      },
+      "readme": {
+        "anchor": "https://github.com/lliilliillliiilliii?tab=repositories",
+        "alt": "CANVASFLOW - 把一句话，画成一张图。",
+        "width": "31.5%"
+      }
+    },
+    {
+      "id": "card-2",
+      "kind": "card",
+      "order": 2,
+      "title": "KNOWGRAPH",
+      "tagline": "让资料，长成一张图谱。",
+      "ariaLabel": "KNOWGRAPH",
+      "variants": {
+        "dark": {
+          "path": "profile-card-2-dark.svg",
+          "width": 284,
+          "height": 316
+        },
+        "light": {
+          "path": "profile-card-2-light.svg",
+          "width": 284,
+          "height": 316
+        }
+      },
+      "readme": {
+        "anchor": "https://github.com/lliilliillliiilliii?tab=repositories",
+        "alt": "KNOWGRAPH - 让资料，长成一张图谱。",
+        "width": "31.5%"
+      }
+    },
+    {
+      "id": "card-3",
+      "kind": "card",
+      "order": 3,
+      "title": "SLIDECRAFT",
+      "tagline": "让静态文稿，重新可编辑。",
+      "ariaLabel": "SLIDECRAFT",
+      "variants": {
+        "dark": {
+          "path": "profile-card-3-dark.svg",
+          "width": 284,
+          "height": 316
+        },
+        "light": {
+          "path": "profile-card-3-light.svg",
+          "width": 284,
+          "height": 316
+        }
+      },
+      "readme": {
+        "anchor": "https://github.com/lliilliillliiilliii?tab=repositories",
+        "alt": "SLIDECRAFT - 让静态文稿，重新可编辑。",
+        "width": "31.5%"
+      }
+    },
+    {
+      "id": "contact",
+      "kind": "contact",
+      "title": "想聊聊，或者一起做点什么？",
+      "ariaLabel": "Contact Yuka Wi",
+      "variants": {
+        "default": {
+          "path": "profile-contact.svg",
+          "width": 900,
+          "height": 128
+        }
+      },
+      "readme": {
+        "anchor": "https://github.com/lliilliillliiilliii",
+        "alt": "想聊聊，或者一起做点什么？",
+        "width": "100%"
+      }
+    }
+  ]
+}
