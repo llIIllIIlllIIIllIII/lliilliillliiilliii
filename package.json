@@ -1,0 +1,15 @@
+{
+  "name": "yuka-wi-profile-assets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Manifest-driven SVG profile assets and README integration for Yuka Wi.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test",
+    "check": "npm run validate && npm test"
+  }
+}
