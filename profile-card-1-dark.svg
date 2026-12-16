@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 316" width="284" height="316" role="img" aria-label="CANVASFLOW">
+  <defs>
+    <linearGradient id="cardAccent_1_dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#566b96"/>
+      <stop offset="100%" stop-color="#415278"/>
+    </linearGradient>
+    <clipPath id="cardThumbClip_1_dark">
+      <rect x="0" y="0" width="284" height="176" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <!-- 顶部圆角插画缩略区 -->
+  <g clip-path="url(#cardThumbClip_1_dark)">
+    <rect x="0" y="0" width="284" height="176" rx="14" fill="url(#cardAccent_1_dark)"/>
+    
+  <!-- 柔和手绘白弧线 -->
+  <path d="M180 12 C228 18, 250 76, 212 96 C192 106, 232 132, 286 112" fill="none" stroke="#f7eee6" stroke-width="1.5" opacity="0.34"/>
+  <!-- 后层倾斜画布卡 -->
+  <g transform="translate(22, 18) rotate(-3)">
+    <rect width="174" height="106" rx="8" fill="#fbfaf7" opacity="0.96"/>
+    <rect x="14" y="14" width="62" height="8" rx="3" fill="#4f4842" opacity="0.78"/>
+    <rect x="14" y="30" width="144" height="60" rx="5" fill="#f1ece6"/>
+    <rect x="22" y="38" width="56" height="20" rx="3" fill="#d9e5f5"/>
+    <rect x="86" y="38" width="64" height="20" rx="3" fill="#f3dcc7"/>
+    <rect x="22" y="64" width="128" height="18" rx="3" fill="#e1ece5"/>
+  </g>
+  <!-- 前层主画布窗口 -->
+  <g transform="translate(56, 44) rotate(1.2)">
+    <rect width="206" height="114" rx="8" fill="#ffffff"/>
+    <rect x="0" y="0" width="206" height="17" rx="8" fill="#f4f2ee"/>
+    <circle cx="11" cy="8.5" r="2.3" fill="#e07c70"/>
+    <circle cx="19" cy="8.5" r="2.3" fill="#e5bb63"/>
+    <circle cx="27" cy="8.5" r="2.3" fill="#77bf89"/>
+    <!-- 左侧图层栏 -->
+    <rect x="8" y="24" width="38" height="82" rx="4" fill="#f7f6f3"/>
+    <rect x="13" y="31" width="26" height="5" rx="2" fill="#c7bfb6"/>
+    <rect x="13" y="42" width="22" height="5" rx="2" fill="#ddd7cf"/>
+    <rect x="13" y="53" width="28" height="5" rx="2" fill="#ddd7cf"/>
+    <rect x="13" y="64" width="20" height="5" rx="2" fill="#ddd7cf"/>
+    <!-- 中央图纸网格 -->
+    <rect x="52" y="24" width="110" height="82" rx="4" fill="#fcfbf8" stroke="#e4dfd7" stroke-width="1"/>
+    <rect x="60" y="32" width="44" height="32" rx="3" fill="#efe2d4" stroke="#b99374" stroke-width="1"/>
+    <rect x="108" y="32" width="46" height="32" rx="3" fill="#e4ecf5" stroke="#85a2c4" stroke-width="1"/>
+    <rect x="60" y="68" width="94" height="30" rx="3" fill="#ebf2ec" stroke="#80a88d" stroke-width="1"/>
+    <!-- 右侧属性栏 -->
+    <rect x="168" y="24" width="30" height="82" rx="4" fill="#f7f6f3"/>
+    <rect x="173" y="32" width="20" height="10" rx="2" fill="#e0d6cb"/>
+    <rect x="173" y="48" width="20" height="16" rx="2" fill="#d9e4f2"/>
+    <rect x="173" y="70" width="20" height="16" rx="2" fill="#e7efe9"/>
+  </g>
+  <!-- 左下暗色胶囊徽章 -->
+  <g transform="translate(12, 144)">
+    <rect width="74" height="20" rx="10" fill="#231c17" opacity="0.88"/>
+    <text x="37" y="13.5" text-anchor="middle" fill="#f4eee8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.6">4 CANVASES</text>
+  </g>
+  </g>
+  <rect x="0.5" y="0.5" width="283" height="175" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+
+  <!-- 底部无边框极简排版区 -->
+  <line x1="2" y1="194" x2="282" y2="194" stroke="#30363d" stroke-width="1"/>
+  <text x="2" y="218" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="500" letter-spacing="1.4">01 · CANVASFLOW</text>
+  <text x="2" y="248" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">把一句话，画成一张图。</text>
+  <text x="2" y="274" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, Helvetica, Arial, sans-serif" font-size="12.5">图表、结构、原型、自由画布。</text>
+  <text x="2" y="296" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, Helvetica, Arial, sans-serif" font-size="12.5">圈出哪里，就只改哪里。</text>
+</svg>
