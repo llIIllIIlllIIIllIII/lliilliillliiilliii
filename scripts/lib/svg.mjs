@@ -149,6 +149,137 @@ export function parseSvgMetadata(svgText, { source } = {}) {
   });
 }
 
+const SVG_DOCUMENT_CLOSING_PATTERN = /<\/svg>\s*$/i;
+const TAG_PATTERN = /<(\/?)([A-Za-z_][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
+
+function stripNonElementMarkup(svgText) {
+  return svgText
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\?[\s\S]*?\?>/g, '')
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '')
+    .replace(/<!DOCTYPE[^>]*>/gi, '');
+}
+
+function assertBalancedSvgMarkup(svgText, source) {
+  const markup = stripNonElementMarkup(svgText);
+  const stack = [];
+  let cursor = 0;
+
+  TAG_PATTERN.lastIndex = 0;
+
+  for (let match = TAG_PATTERN.exec(markup); match !== null; match = TAG_PATTERN.exec(markup)) {
+    const precedingText = markup.slice(cursor, match.index);
+
+    if (precedingText.includes('<')) {
+      throw new SvgParseError('SVG contains malformed markup before a tag', {
+        code: 'ERR_INVALID_SVG',
+        source,
+      });
+    }
+
+    if (stack.length === 0 && precedingText.trim().length > 0) {
+      throw new SvgParseError('SVG must not contain text outside the root element', {
+        code: 'ERR_INVALID_SVG',
+        source,
+      });
+    }
+
+    cursor = TAG_PATTERN.lastIndex;
+
+    const isClosing = match[1] === '/';
+    const name = match[2];
+    const rawAttributes = match[3];
+
+    if (isClosing) {
+      if (rawAttributes.trim().length > 0) {
+        throw new SvgParseError(`Closing tag </${name}> must not contain attributes`, {
+          code: 'ERR_INVALID_SVG',
+          source,
+        });
+      }
+
+      const openName = stack.pop();
+
+      if (openName !== name) {
+        const expected = openName ? ` (expected </${openName}>)` : '';
+        throw new SvgParseError(`Mismatched closing tag </${name}>${expected}`, {
+          code: 'ERR_INVALID_SVG',
+          source,
+        });
+      }
+    } else if (!rawAttributes.trimEnd().endsWith('/')) {
+      stack.push(name);
+    }
+  }
+
+  const trailingText = markup.slice(cursor);
+
+  if (trailingText.includes('<')) {
+    throw new SvgParseError('SVG contains an unterminated tag', {
+      code: 'ERR_INVALID_SVG',
+      source,
+    });
+  }
+
+  if (trailingText.trim().length > 0 && stack.length === 0) {
+    throw new SvgParseError('SVG must not contain text outside the root element', {
+      code: 'ERR_INVALID_SVG',
+      source,
+    });
+  }
+
+  if (stack.length > 0) {
+    throw new SvgParseError(`SVG has an unclosed <${stack[stack.length - 1]}> element`, {
+      code: 'ERR_INVALID_SVG',
+      source,
+    });
+  }
+}
+
+/**
+ * Validates a complete SVG document: well-formed tag structure, root metadata,
+ * and optional expectations for dimensions, `viewBox`, `role`, and `aria-label`.
+ */
+export function validateSvgDocument(
+  svgText,
+  { source, width, height, viewBox, role, ariaLabel } = {},
+) {
+  const metadata = parseSvgMetadata(svgText, { source });
+
+  if (typeof svgText === 'string' && !SVG_DOCUMENT_CLOSING_PATTERN.test(svgText)) {
+    throw new SvgParseError('SVG document must end with a closing </svg> tag', {
+      code: 'ERR_INVALID_SVG',
+      source,
+    });
+  }
+
+  assertBalancedSvgMarkup(svgText, source);
+
+  const mismatches = [];
+  const expectEqual = (label, actual, expected) => {
+    if (expected !== undefined && actual !== expected) {
+      mismatches.push(
+        `${label} expected ${JSON.stringify(expected)} but received ${JSON.stringify(actual)}`,
+      );
+    }
+  };
+
+  expectEqual('width', metadata.width, width);
+  expectEqual('height', metadata.height, height);
+  expectEqual('viewBox', metadata.viewBox, viewBox);
+  expectEqual('role', metadata.role, role);
+  expectEqual('aria-label', metadata.ariaLabel, ariaLabel);
+
+  if (mismatches.length > 0) {
+    throw new SvgParseError(`SVG document validation failed: ${mismatches.join('; ')}`, {
+      code: 'ERR_SVG_VALIDATION',
+      source,
+    });
+  }
+
+  return metadata;
+}
+
 /**
  * Reads an SVG file from disk and returns its validated root metadata.
  */

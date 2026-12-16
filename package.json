@@ -8,8 +8,10 @@
     "node": ">=20.0.0"
   },
   "scripts": {
+    "build": "node scripts/build-assets.mjs",
+    "build:check": "node scripts/build-assets.mjs --check",
     "validate": "node scripts/validate.mjs",
     "test": "node --test",
-    "check": "npm run validate && npm test"
+    "check": "npm run validate && npm run build:check && npm test"
   }
 }
