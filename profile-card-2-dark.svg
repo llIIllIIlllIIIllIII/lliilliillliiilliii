@@ -12,7 +12,7 @@
   <!-- 顶部圆角插画缩略区 -->
   <g clip-path="url(#cardThumbClip_2_dark)">
     <rect x="0" y="0" width="284" height="176" rx="14" fill="url(#cardAccent_2_dark)"/>
-    
+
     <!-- 背景手绘装饰曲线 -->
     <path d="M-8 140 C40 96, 130 165, 292 84" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.22"/>
     <!-- 后层卡片 -->
