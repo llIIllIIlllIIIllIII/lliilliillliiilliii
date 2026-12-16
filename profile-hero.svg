@@ -28,18 +28,18 @@
     <!-- 右侧斜切 Bento 拼贴画廊 -->
     <g opacity="0.92" transform="translate(536, -34) rotate(-8)">
       <g transform="translate(0,0)">
-      <rect width="92" height="86" rx="10" fill="#f2f1ec" opacity="0.93"/>
-      <rect x="10" y="12" width="32" height="14" rx="4" fill="#d9e4f5"/>
-      <rect x="50" y="12" width="32" height="14" rx="4" fill="#f5dfcf"/>
-      <rect x="10" y="34" width="72" height="18" rx="4" fill="#e5e8ef"/>
-      <rect x="10" y="59" width="22" height="14" rx="4" fill="#d6ece1"/>
-      <rect x="38" y="59" width="44" height="14" rx="4" fill="#ebe5f7"/>
-      <path d="M42 19 L50 19 M26 26 L26 34 M66 26 L66 34" stroke="#8a96a8" stroke-width="1.2"/>
-    </g>
+        <rect width="92" height="86" rx="10" fill="#f2f1ec" opacity="0.93"/>
+        <rect x="10" y="12" width="32" height="14" rx="4" fill="#d9e4f5"/>
+        <rect x="50" y="12" width="32" height="14" rx="4" fill="#f5dfcf"/>
+        <rect x="10" y="34" width="72" height="18" rx="4" fill="#e5e8ef"/>
+        <rect x="10" y="59" width="22" height="14" rx="4" fill="#d6ece1"/>
+        <rect x="38" y="59" width="44" height="14" rx="4" fill="#ebe5f7"/>
+        <path d="M42 19 L50 19 M26 26 L26 34 M66 26 L66 34" stroke="#8a96a8" stroke-width="1.2"/>
+      </g>
       <g transform="translate(102,0)">
-      <rect width="92" height="86" rx="10" fill="#8470ad" opacity="0.88"/>
-      <path d="M16 56 C28 18, 42 18, 50 48 C58 76, 70 68, 78 28" fill="none" stroke="#e9e7f4" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
-    </g>
+        <rect width="92" height="86" rx="10" fill="#8470ad" opacity="0.88"/>
+        <path d="M16 56 C28 18, 42 18, 50 48 C58 76, 70 68, 78 28" fill="none" stroke="#e9e7f4" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+      </g>
       <g transform="translate(204,0)">
       <rect width="92" height="86" rx="10" fill="#f6f5f0" opacity="0.95"/>
       <rect x="8" y="9" width="76" height="12" rx="3" fill="#2b3f5c" opacity="0.85"/>
