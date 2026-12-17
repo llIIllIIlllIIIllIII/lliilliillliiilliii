@@ -244,6 +244,13 @@ function assertBalancedSvgMarkup(svgText, source) {
 }
 
 /**
+ * Exposes SVG tag-balance validation so higher-level validators can report structured issues.
+ */
+export function assertSvgMarkupBalanced(svgText, { source } = {}) {
+  assertBalancedSvgMarkup(svgText, source);
+}
+
+/**
  * Validates a complete SVG document: well-formed tag structure, root metadata,
  * and optional expectations for dimensions, `viewBox`, `role`, and `aria-label`.
  */
