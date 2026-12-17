@@ -24,6 +24,7 @@ All notable changes to this repository are documented here. Dates use the projec
 
 ### Documentation
 
+- Documented the SVG policy block, `validate-assets.mjs` CLI options, error codes, and exit statuses in `README.md`.
 - Documented the `src/svgs/` template layout, build workflow, and updated maintenance commands in `README.md`.
 
 ## 2026-12-16
