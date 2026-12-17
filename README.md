@@ -55,6 +55,13 @@
 - `hero` 与 `contact` 使用 `variants.default`；三张项目卡片必须同时提供 `variants.dark` 与 `variants.light`，且成对文件共享同一文件名主干。
 - 每个变体声明工作区相对路径、正整数 `width` / `height`；校验时会与 SVG 根元素的 `viewBox`、尺寸和 `aria-label` 对照。
 - 每个资产的 `readme` 记录锚点链接、替代文本与展示宽度；README 中出现的所有 `./*.svg` 引用也必须已在清单中声明。
+- 顶层 `svg` 策略声明 SVG 命名空间、期望 `role` 与必需根属性（默认 `xmlns`、`width`、`height`、`viewBox`、`role`、`aria-label`）。
+
+### 资产校验
+
+`scripts/lib/validate-svg.mjs` 提供 `validateSvgText()` 与 `validateSvgFile()`，校验 SVG 标签闭合、文件是否存在，以及必需属性、尺寸、`viewBox`、`role` 与 `aria-label` 是否与清单一致；`scripts/lib/errors.mjs` 统一定义错误码与 `WorkspaceError`。
+
+`scripts/validate-assets.mjs`（即 `npm run validate`）汇总清单结构、SVG 文件与 README 引用校验结果，逐条输出 `[错误码] 字段: 说明`。校验通过返回退出码 `0`，发现缺失或非法输入返回 `1`，命令行参数错误返回 `2`。可用参数：`--root <dir>`、`--manifest <file>`、`--no-readme`、`--help`。
 
 ### SVG 源模板
 
