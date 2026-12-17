@@ -1,5 +1,4 @@
-import { WORKSPACE_PATHS } from './lib/paths.mjs';
-import { loadManifest } from './lib/manifest.mjs';
+import { runValidateCli } from './validate-assets.mjs';
 
 function formatIssue(issue) {
   return `  - [${issue.code}] ${issue.field}: ${issue.message}`;
