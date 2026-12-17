@@ -10,6 +10,20 @@ export const ERROR_CODES = Object.freeze({
   MANIFEST_READ: 'ERR_MANIFEST_READ',
   MANIFEST_PARSE: 'ERR_MANIFEST_PARSE',
   MANIFEST_VALIDATION: 'ERR_MANIFEST_VALIDATION',
+  INVALID_README: 'ERR_INVALID_README',
+  README_MISSING: 'ERR_README_MISSING',
+  README_READ: 'ERR_README_READ',
+  README_REFERENCE: 'ERR_README_REFERENCE',
+  README_ORPHAN: 'ERR_README_ORPHAN',
+  README_IGNORED_REFERENCE: 'ERR_README_IGNORED_REFERENCE',
+  INVALID_README_BINDING: 'ERR_INVALID_README_BINDING',
+  INVALID_ASSET: 'ERR_INVALID_ASSET',
+  INVALID_VARIANT: 'ERR_INVALID_VARIANT',
+  MISSING_VARIANT: 'ERR_MISSING_VARIANT',
+  UNKNOWN_VARIANT: 'ERR_UNKNOWN_VARIANT',
+  THEME_MISMATCH: 'ERR_THEME_MISMATCH',
+  THEME_PAIR_INCOMPLETE: 'ERR_THEME_PAIR_INCOMPLETE',
+  THEME_PAIR_MISMATCH: 'ERR_THEME_PAIR_MISMATCH',
   INVALID_SVG_POLICY: 'ERR_INVALID_SVG_POLICY',
   ASSET_FILE_MISSING: 'ERR_ASSET_FILE_MISSING',
   ASSET_FILE_READ: 'ERR_ASSET_FILE_READ',
@@ -83,9 +97,18 @@ export function issueFromError(error, field, fallbackCode = 'ERR_UNEXPECTED') {
 
 /**
  * Formats a single issue for human-readable CLI output.
+ * Issues carrying a file location render as `[code] field (file:line:column): message`.
  */
 export function formatIssue(issue) {
-  return `[${issue.code}] ${issue.field}: ${issue.message}`;
+  const hasLocation =
+    typeof issue.file === 'string' &&
+    issue.file.length > 0 &&
+    Number.isInteger(issue.line) &&
+    issue.line > 0;
+  const columnSuffix = Number.isInteger(issue.column) && issue.column > 0 ? `:${issue.column}` : '';
+  const location = hasLocation ? ` (${issue.file}:${issue.line}${columnSuffix})` : '';
+
+  return `[${issue.code}] ${issue.field}${location}: ${issue.message}`;
 }
 
 /**

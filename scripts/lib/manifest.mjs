@@ -11,6 +11,8 @@ import {
   resolveWorkspacePath,
 } from './paths.mjs';
 import { readSvgMetadata } from './svg.mjs';
+import { validateReadmeReferences } from './validate-readme.mjs';
+import { validateThemePairing } from './validate-manifest.mjs';
 
 export const MANIFEST_SCHEMA_VERSION = 1;
 export const ASSET_KINDS = Object.freeze(['hero', 'card', 'contact']);
