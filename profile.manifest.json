@@ -13,6 +13,11 @@
     }
   ],
   "defaultTheme": "dark",
+  "svg": {
+    "namespace": "http://www.w3.org/2000/svg",
+    "role": "img",
+    "requiredAttributes": ["xmlns", "width", "height", "viewBox", "role", "aria-label"]
+  },
   "assets": [
     {
       "id": "hero",
