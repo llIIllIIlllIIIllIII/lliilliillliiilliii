@@ -81,7 +81,7 @@
 ```bash
 npm run build        # 从 src/svgs/ 重新生成根目录的 8 个 SVG 并校验输出
 npm run build:check  # 只校验根目录 SVG 是否与模板一致，不写入文件
-npm run validate     # 校验清单结构、SVG 元数据与 README 引用关系
+npm run validate     # 校验清单结构、SVG 文件/属性/XML 与 README 引用关系（scripts/validate-assets.mjs）
 npm test             # 运行单元测试
 npm run check        # 依次执行 validate、build:check 与 test
 ```
