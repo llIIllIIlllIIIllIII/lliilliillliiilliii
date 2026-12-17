@@ -73,6 +73,13 @@ function parseSvgAttributes(svgText, source) {
   return attributes;
 }
 
+/**
+ * Parses attributes on the root `<svg>` opening tag with XML entity decoding.
+ */
+export function parseSvgRootAttributes(svgText, { source } = {}) {
+  return parseSvgAttributes(svgText, source);
+}
+
 function parseLength(rawValue, name, source) {
   if (typeof rawValue !== 'string' || rawValue.trim().length === 0) {
     throw new SvgParseError(`SVG is missing a numeric ${name} attribute`, {

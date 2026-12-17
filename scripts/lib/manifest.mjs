@@ -145,6 +145,10 @@ export function validateManifest(
     return issues;
   }
 
+  if (!isNonEmptyString(manifest.name)) {
+    issue('name', 'Manifest name must be a non-empty string', 'ERR_INVALID_MANIFEST');
+  }
+
   const rootDir = path.resolve(root);
 
   if (manifest.schemaVersion !== MANIFEST_SCHEMA_VERSION) {
