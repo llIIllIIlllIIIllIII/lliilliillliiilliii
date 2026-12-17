@@ -47,7 +47,7 @@
 </p>
 ## 资产清单与维护
 
-根目录下的 8 个 SVG 是 README 直接引用的静态资产。`profile.manifest.json` 是资产路径、深色/浅色主题配对、尺寸、`aria-label` 以及 README 展示关系（链接、`alt`、宽度）的单一事实来源。修改资产时请同步更新清单，避免 README、清单和 SVG 三者不一致。
+根目录下的 8 个 SVG 是 README 直接引用的静态资产，由 `src/svgs/` 中的模板与 `scripts/build-assets.mjs` 构建生成。`profile.manifest.json` 是资产路径、深色/浅色主题配对、尺寸、`aria-label` 以及 README 展示关系（链接、`alt`、宽度）的单一事实来源。修改资产时请同步更新模板与清单，避免 README、清单和 SVG 三者不一致。
 
 ### 清单约定
 

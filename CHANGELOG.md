@@ -2,6 +2,24 @@
 
 All notable changes to this repository are documented here. Dates use the project timezone (Asia/Shanghai).
 
+## 2026-12-17
+
+### Added
+
+- Added `src/svgs/` templates (`theme.mjs`, `cards.mjs`, `hero.mjs`, `contact.mjs`, `index.mjs`) that generate all 8 profile SVGs from a declarative asset registry and `CARD_PROJECTS` catalog with shared dark/light palettes.
+- Added `scripts/build-assets.mjs` with `prepareAssetOutputs()`, `buildAssets()`, and `--check` drift detection so root-level SVGs can be regenerated deterministically while keeping existing filenames and README references unchanged.
+- Added `validateSvgDocument()` in `scripts/lib/svg.mjs` to verify tag balance, closing `</svg>`, and consistency of width, height, `viewBox`, `role`, and `aria-label`.
+- Added `npm run build` and `npm run build:check` scripts and included the build drift check in `npm run check`.
+- Added `tests/build-assets.test.mjs` covering asset determinism, checked-in SVG parity, template input errors, malformed markup detection, and check-mode drift reporting.
+
+### Changed
+
+- Root-level `profile-*.svg` files are now build outputs from `src/svgs/` with normalized indentation and cleaned numeric coordinates, preserving dimensions, accessible labels, and README compatibility.
+
+### Documentation
+
+- Documented the `src/svgs/` template layout, build workflow, and updated maintenance commands in `README.md`.
+
 ## 2026-12-16
 
 ### Added
