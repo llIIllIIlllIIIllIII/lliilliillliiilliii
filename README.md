@@ -56,14 +56,27 @@
 - 每个变体声明工作区相对路径、正整数 `width` / `height`；校验时会与 SVG 根元素的 `viewBox`、尺寸和 `aria-label` 对照。
 - 每个资产的 `readme` 记录锚点链接、替代文本与展示宽度；README 中出现的所有 `./*.svg` 引用也必须已在清单中声明。
 
+### SVG 源模板
+
+根目录下的 8 个 SVG 由 `src/svgs/` 中的模板生成，不再手工维护：
+
+- `src/svgs/theme.mjs` 提供字体栈、深色/浅色排版色板与 `buildSvgDocument()`，并校验尺寸、`viewBox` 与 `aria-label` 等模板入参。
+- `src/svgs/cards.mjs` 中的 `CARD_PROJECTS` 是项目卡片的单一事实来源（序号、标题、标语、描述文案、渐变配色与插画函数），`renderCard()` 统一输出 `dark` / `light` 两个变体。
+- `src/svgs/hero.mjs` 与 `src/svgs/contact.mjs` 分别输出横幅与联系卡片。
+- `src/svgs/index.mjs` 导出 `ASSET_DEFINITIONS`（输出文件名与期望尺寸/无障碍标签）与 `renderAllAssets()`。
+
+`scripts/build-assets.mjs` 会渲染所有模板，调用 `scripts/lib/svg.mjs` 的 `validateSvgDocument()` 校验根元素属性、标签闭合与尺寸/`viewBox`/`role`/`aria-label` 一致性，然后写回根目录并保持现有文件名不变。
+
 ### 维护命令
 
 需要 Node.js 20 或更高版本，无需安装第三方依赖：
 
 ```bash
-npm run validate   # 校验清单结构、SVG 元数据与 README 引用关系
-npm test           # 运行单元测试
-npm run check      # 依次执行 validate 与 test
+npm run build        # 从 src/svgs/ 重新生成根目录的 8 个 SVG 并校验输出
+npm run build:check  # 只校验根目录 SVG 是否与模板一致，不写入文件
+npm run validate     # 校验清单结构、SVG 元数据与 README 引用关系
+npm test             # 运行单元测试
+npm run check        # 依次执行 validate、build:check 与 test
 ```
 
-新增或替换卡片时，先更新清单中的 `order`、项目文案与变体路径，再按同一命名规则放置 `profile-card-<order>-dark.svg` / `profile-card-<order>-light.svg`，最后运行 `npm run check`。
+修改视觉样式或文案时，先编辑 `src/svgs/` 下对应模板，再运行 `npm run build` 更新根目录 SVG，最后执行 `npm run check`。新增或替换卡片时，先更新清单中的 `order`、项目文案与变体路径，并在 `src/svgs/cards.mjs` 的 `CARD_PROJECTS` 中加入同序号条目，再运行 `npm run build` 与 `npm run check`。
