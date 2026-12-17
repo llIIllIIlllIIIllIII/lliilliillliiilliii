@@ -57,44 +57,6 @@ function isHttpUrl(value) {
   }
 }
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function escapeHtmlAttribute(value) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function attributeValuePattern(attributeName, expectedValue) {
-  return new RegExp(
-    `(?<![\\w-])${escapeRegExp(attributeName)}\\s*=\\s*(["'])${escapeRegExp(expectedValue)}\\1`,
-  );
-}
-
-function findImgTagWithAlt(readmeText, alt) {
-  const pattern = attributeValuePattern('alt', escapeHtmlAttribute(alt));
-
-  for (const match of readmeText.matchAll(/<img\b[^>]*>/g)) {
-    if (pattern.test(match[0])) {
-      return match[0];
-    }
-  }
-
-  return null;
-}
-
-function hasSvgReference(readmeText, assetPath) {
-  const pattern = new RegExp(
-    `(?<![\\w-])(?:src|srcset)\\s*=\\s*(["'])\\./${escapeRegExp(assetPath)}\\1`,
-  );
-
-  return pattern.test(readmeText);
-}
-
 /**
  * Reads and parses the manifest JSON without validating its contents.
  */
@@ -242,6 +204,8 @@ export function validateManifest(
     );
   }
 
+  issues.push(...validateThemePairing(manifest, { themeNames }));
+
   const manifestAssetPaths = new Set();
   const readmeExpectations = [];
   const assets = manifest.assets;
@@ -374,9 +338,6 @@ export function validateManifest(
             }
           }
         }
-
-        let cardStem = null;
-        let cardStemVariant = null;
 
         for (const [variantName, variant] of variantEntries) {
           const variantField = `${assetField}.variants.${variantName}`;
