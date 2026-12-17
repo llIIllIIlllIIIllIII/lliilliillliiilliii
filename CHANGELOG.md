@@ -19,6 +19,7 @@ All notable changes to this repository are documented here. Dates use the projec
 
 ### Changed
 
+- `npm run validate` now runs `scripts/validate-assets.mjs` and reports `[code] field: message` issues before exiting non-zero on invalid workspace content.
 - Root-level `profile-*.svg` files are now build outputs from `src/svgs/` with normalized indentation and cleaned numeric coordinates, preserving dimensions, accessible labels, and README compatibility.
 
 ### Documentation
