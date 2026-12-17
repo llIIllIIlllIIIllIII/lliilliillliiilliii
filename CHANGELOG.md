@@ -6,6 +6,11 @@ All notable changes to this repository are documented here. Dates use the projec
 
 ### Added
 
+- Added `scripts/lib/errors.mjs` with shared `WorkspaceError`, stable `ERROR_CODES`, and issue formatting helpers.
+- Added `scripts/lib/validate-svg.mjs` (`resolveSvgPolicy()`, `validateSvgText()`, `validateSvgFile()`) to report missing files, malformed XML, missing/invalid required root attributes, and manifest/SVG metadata mismatches as structured issues.
+- Added `scripts/validate-assets.mjs` (`validateAssets()`, `runValidateCli()`) with `--root`, `--manifest`, and `--no-readme` options, explicit exit codes (`0` valid, `1` validation failure, `2` invalid arguments), and `scripts/validate.mjs` delegating to it.
+- Added a top-level `svg` policy block to `profile.manifest.json` declaring the SVG namespace, expected `role`, and required root attributes, and added manifest `name` plus SVG policy shape validation.
+- Added `tests/validate-assets.test.mjs` covering valid assets, missing files, malformed XML, missing/invalid attributes, metadata mismatches, malformed manifests, SVG policy errors, CLI exit codes, and argument parsing.
 - Added `src/svgs/` templates (`theme.mjs`, `cards.mjs`, `hero.mjs`, `contact.mjs`, `index.mjs`) that generate all 8 profile SVGs from a declarative asset registry and `CARD_PROJECTS` catalog with shared dark/light palettes.
 - Added `scripts/build-assets.mjs` with `prepareAssetOutputs()`, `buildAssets()`, and `--check` drift detection so root-level SVGs can be regenerated deterministically while keeping existing filenames and README references unchanged.
 - Added `validateSvgDocument()` in `scripts/lib/svg.mjs` to verify tag balance, closing `</svg>`, and consistency of width, height, `viewBox`, `role`, and `aria-label`.
