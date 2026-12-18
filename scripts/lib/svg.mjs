@@ -63,6 +63,20 @@ function parseSvgAttributes(svgText, source) {
     });
   }
 
+  const leadingText = svgText
+    .slice(0, openTag.index)
+    .replace(
+      /^(?:\s+|<\?xml[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE[^>]*>\s*)*/i,
+      '',
+    );
+
+  if (leadingText.trim().length > 0) {
+    throw new SvgParseError('SVG must not contain content before the root <svg> element', {
+      code: 'ERR_INVALID_SVG',
+      source,
+    });
+  }
+
   const attributes = Object.create(null);
 
   for (const match of openTag[1].matchAll(ATTRIBUTE_PATTERN)) {
@@ -158,6 +172,8 @@ export function parseSvgMetadata(svgText, { source } = {}) {
 
 const SVG_DOCUMENT_CLOSING_PATTERN = /<\/svg>\s*$/i;
 const TAG_PATTERN = /<(\/?)([A-Za-z_][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
+const ID_TAG_PATTERN = /<([A-Za-z_][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
+const ID_ATTRIBUTE_PATTERN = /(?:^|\s)id\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 
 function stripNonElementMarkup(svgText) {
   return svgText

@@ -194,7 +194,7 @@ export function resolveWorkspacePath(relativePath, { root = WORKSPACE_ROOT } = {
  * Converts an absolute path inside the workspace to a canonical POSIX relative path.
  */
 export function toWorkspaceRelative(absolutePath, { root = WORKSPACE_ROOT } = {}) {
-  const rootDir = path.resolve(assertNonEmptyString(root, 'Workspace root'));
+  const rootDir = normalizeRoot(root);
   const candidate = assertNonEmptyString(absolutePath, 'Absolute path');
 
   if (!path.isAbsolute(candidate)) {
@@ -222,7 +222,7 @@ export function toWorkspaceRelative(absolutePath, { root = WORKSPACE_ROOT } = {}
  * Normalizes and validates a workspace-relative SVG asset path.
  */
 export function normalizeAssetPath(assetPath, { root = WORKSPACE_ROOT } = {}) {
-  const rootDir = path.resolve(assertNonEmptyString(root, 'Workspace root'));
+  const rootDir = normalizeRoot(root);
   const absolutePath = resolveWorkspacePath(assetPath, { root: rootDir });
 
   if (path.extname(absolutePath) !== SVG_EXTENSION) {
@@ -239,7 +239,7 @@ export function normalizeAssetPath(assetPath, { root = WORKSPACE_ROOT } = {}) {
  * Resolves a workspace-relative SVG asset path to its absolute file path.
  */
 export function resolveAssetFile(assetPath, { root = WORKSPACE_ROOT } = {}) {
-  const rootDir = path.resolve(assertNonEmptyString(root, 'Workspace root'));
+  const rootDir = normalizeRoot(root);
   const normalizedPath = normalizeAssetPath(assetPath, { root: rootDir });
 
   return resolveWorkspacePath(normalizedPath, { root: rootDir });
