@@ -34,7 +34,8 @@
       "readme": {
         "anchor": "https://github.com/lliilliillliiilliii",
         "alt": "Yuka Wi",
-        "width": "100%"
+        "width": "100%",
+        "ignore": false
       }
     },
     {
