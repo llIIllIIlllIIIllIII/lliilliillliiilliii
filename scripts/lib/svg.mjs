@@ -183,10 +183,48 @@ function stripNonElementMarkup(svgText) {
     .replace(/<!DOCTYPE[^>]*>/gi, '');
 }
 
+/**
+ * Finds element ids that appear more than once in an SVG document.
+ * Returns entries in first-seen order so validation output stays deterministic.
+ */
+export function findDuplicateSvgIds(svgText) {
+  if (typeof svgText !== 'string' || svgText.trim().length === 0) {
+    return Object.freeze([]);
+  }
+
+  const markup = stripNonElementMarkup(svgText);
+  const occurrences = new Map();
+
+  for (const tagMatch of markup.matchAll(ID_TAG_PATTERN)) {
+    const elementName = tagMatch[1];
+    const rawAttributes = tagMatch[2];
+
+    for (const attributeMatch of rawAttributes.matchAll(ID_ATTRIBUTE_PATTERN)) {
+      const id = decodeXmlEntities(attributeMatch[1] ?? attributeMatch[2] ?? '').trim();
+
+      if (id.length === 0) {
+        continue;
+      }
+
+      const entry = occurrences.get(id) ?? { id, count: 0, elements: [] };
+      entry.count += 1;
+      entry.elements.push(elementName);
+      occurrences.set(id, entry);
+    }
+  }
+
+  return Object.freeze(
+    [...occurrences.values()]
+      .filter((entry) => entry.count > 1)
+      .map((entry) => Object.freeze({ ...entry, elements: Object.freeze(entry.elements) })),
+  );
+}
+
 function assertBalancedSvgMarkup(svgText, source) {
   const markup = stripNonElementMarkup(svgText);
   const stack = [];
   let cursor = 0;
+  let rootCount = 0;
 
   TAG_PATTERN.lastIndex = 0;
 
@@ -230,8 +268,21 @@ function assertBalancedSvgMarkup(svgText, source) {
           source,
         });
       }
-    } else if (!rawAttributes.trimEnd().endsWith('/')) {
-      stack.push(name);
+    } else {
+      if (stack.length === 0) {
+        rootCount += 1;
+
+        if (rootCount > 1) {
+          throw new SvgParseError('SVG must contain exactly one root element', {
+            code: 'ERR_INVALID_SVG',
+            source,
+          });
+        }
+      }
+
+      if (!rawAttributes.trimEnd().endsWith('/')) {
+        stack.push(name);
+      }
     }
   }
 
@@ -253,6 +304,13 @@ function assertBalancedSvgMarkup(svgText, source) {
 
   if (stack.length > 0) {
     throw new SvgParseError(`SVG has an unclosed <${stack[stack.length - 1]}> element`, {
+      code: 'ERR_INVALID_SVG',
+      source,
+    });
+  }
+
+  if (rootCount === 0) {
+    throw new SvgParseError('SVG must contain a root element', {
       code: 'ERR_INVALID_SVG',
       source,
     });
@@ -284,6 +342,19 @@ export function validateSvgDocument(
   }
 
   assertBalancedSvgMarkup(svgText, source);
+
+  const duplicates = findDuplicateSvgIds(svgText);
+
+  if (duplicates.length > 0) {
+    const detail = duplicates
+      .map((entry) => `"${entry.id}" (${entry.elements.join(', ')})`)
+      .join('; ');
+
+    throw new SvgParseError(`SVG document contains duplicate ids: ${detail}`, {
+      code: 'ERR_SVG_DUPLICATE_ID',
+      source,
+    });
+  }
 
   const mismatches = [];
   const expectEqual = (label, actual, expected) => {
