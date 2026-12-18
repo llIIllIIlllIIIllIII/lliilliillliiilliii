@@ -129,7 +129,15 @@ export function buildAssets(options = {}) {
     const status = classifyOutput(output);
 
     if (!check && status !== 'unchanged') {
-      writeFileSync(output.targetPath, output.content, 'utf8');
+      try {
+        writeFileSync(output.targetPath, output.content, 'utf8');
+      } catch (error) {
+        throw new AssetBuildError(`Unable to write asset ${output.filename}: ${error.message}`, {
+          code: 'ERR_ASSET_WRITE',
+          cause: error,
+        });
+      }
+
       results.push({ filename: output.filename, status: 'written', targetPath: output.targetPath });
       continue;
     }
@@ -163,7 +171,8 @@ function main() {
     const { check } = parseArgs(process.argv.slice(2));
     result = buildAssets({ check });
   } catch (error) {
-    console.error(`Asset build failed: ${error.message}`);
+    const code = typeof error?.code === 'string' ? error.code : 'ERR_ASSET_BUILD';
+    console.error(`Asset build failed: [${code}] ${error.message}`);
     process.exitCode = 1;
     return;
   }

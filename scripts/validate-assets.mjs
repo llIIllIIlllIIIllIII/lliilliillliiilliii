@@ -65,14 +65,24 @@ function expectedMetadataFor(asset, variant, policy) {
  * Validates the manifest, every referenced SVG file, and README bindings.
  * Returns a structured report; it never throws for invalid workspace content.
  */
-export function validateAssets({
-  root = WORKSPACE_ROOT,
-  manifestPath,
-  checkReadme = true,
-} = {}) {
+export function validateAssets(options = {}) {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new WorkspaceError('Validator options must be an object', {
+      code: ERROR_CODES.INVALID_OPTIONS,
+    });
+  }
+
+  const { root = WORKSPACE_ROOT, manifestPath, checkReadme = true } = options;
+
   if (typeof root !== 'string' || root.trim().length === 0) {
     throw new WorkspaceError('Workspace root must be a non-empty string', {
       code: ERROR_CODES.INVALID_ROOT,
+    });
+  }
+
+  if (typeof checkReadme !== 'boolean') {
+    throw new WorkspaceError('checkReadme option must be a boolean', {
+      code: ERROR_CODES.INVALID_OPTIONS,
     });
   }
 
