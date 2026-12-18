@@ -3,6 +3,7 @@ import { ERROR_CODES, createIssue } from './errors.mjs';
 import {
   SvgParseError,
   assertSvgMarkupBalanced,
+  findDuplicateSvgIds,
   parseSvgMetadata,
   parseSvgRootAttributes,
 } from './svg.mjs';
@@ -215,6 +216,17 @@ export function validateSvgText(
       }),
     );
     return { ok: false, issues, metadata: null };
+  }
+
+  for (const duplicate of findDuplicateSvgIds(svgText)) {
+    issues.push(
+      createIssue(
+        ERROR_CODES.SVG_DUPLICATE_ID,
+        field,
+        `SVG repeats id "${duplicate.id}" on ${duplicate.count} elements (${duplicate.elements.join(', ')})`,
+        { source, id: duplicate.id },
+      ),
+    );
   }
 
   for (const attribute of activePolicy.requiredAttributes) {

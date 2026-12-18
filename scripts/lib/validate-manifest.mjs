@@ -47,10 +47,9 @@ export function validateThemePairing(manifest, { themeNames } = {}) {
     return issues;
   }
 
-  const declaredThemes =
-    Array.isArray(themeNames) && themeNames.length > 0
-      ? themeNames
-      : themeNamesFromManifest(manifest);
+  const declaredThemes = Array.isArray(themeNames)
+    ? [...new Set(themeNames.filter(isNonEmptyString))]
+    : [...new Set(themeNamesFromManifest(manifest))];
   const themeSet = new Set(declaredThemes);
 
   for (const requiredTheme of REQUIRED_THEME_PAIRS) {

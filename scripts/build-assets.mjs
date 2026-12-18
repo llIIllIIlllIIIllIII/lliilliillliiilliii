@@ -6,8 +6,8 @@ import { validateSvgDocument } from './lib/svg.mjs';
 import { renderAllAssets } from '../src/svgs/index.mjs';
 
 export class AssetBuildError extends Error {
-  constructor(message, { code = 'ERR_ASSET_BUILD' } = {}) {
-    super(message);
+  constructor(message, { code = 'ERR_ASSET_BUILD', cause } = {}) {
+    super(message, cause ? { cause } : undefined);
     this.name = 'AssetBuildError';
     this.code = code;
   }
@@ -17,7 +17,15 @@ export class AssetBuildError extends Error {
  * Renders every SVG template, validates the output document and its metadata,
  * and resolves the target path inside the workspace root.
  */
-export function prepareAssetOutputs({ root = WORKSPACE_ROOT } = {}) {
+export function prepareAssetOutputs(options = {}) {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new AssetBuildError('Build options must be an object', {
+      code: 'ERR_INVALID_BUILD_OUTPUT',
+    });
+  }
+
+  const { root = WORKSPACE_ROOT } = options;
+
   if (typeof root !== 'string' || root.trim().length === 0) {
     throw new AssetBuildError('Workspace root must be a non-empty string', {
       code: 'ERR_INVALID_ROOT',
