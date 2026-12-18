@@ -19,6 +19,28 @@ export const MANIFEST_SCHEMA_VERSION = 1;
 export const ASSET_KINDS = Object.freeze(['hero', 'card', 'contact']);
 
 const README_WIDTH_PATTERN = /^\d+(?:\.\d+)?(?:%|px)?$/;
+const MANIFEST_FIELDS = Object.freeze([
+  'schemaVersion',
+  'name',
+  'readme',
+  'themes',
+  'defaultTheme',
+  'svg',
+  'assets',
+]);
+const THEME_FIELDS = Object.freeze(['name', 'media']);
+const ASSET_FIELDS = Object.freeze([
+  'id',
+  'kind',
+  'order',
+  'title',
+  'tagline',
+  'ariaLabel',
+  'variants',
+  'readme',
+]);
+const VARIANT_FIELDS = Object.freeze(['path', 'width', 'height']);
+const README_BINDING_FIELDS = Object.freeze(['anchor', 'alt', 'width', 'ignore', 'ignoreReason']);
 
 export class ManifestError extends Error {
   constructor(message, { code = 'ERR_MANIFEST', cause } = {}) {
@@ -58,6 +80,68 @@ function isHttpUrl(value) {
   }
 }
 
+function isValidMediaQuery(value) {
+  if (!isNonEmptyString(value) || value.length > 200) {
+    return false;
+  }
+
+  if (/[\u0000-\u001f\u007f{};<>\\]/.test(value)) {
+    return false;
+  }
+
+  let depth = 0;
+
+  for (const character of value) {
+    if (character === '(') {
+      depth += 1;
+    } else if (character === ')') {
+      depth -= 1;
+
+      if (depth < 0) {
+        return false;
+      }
+    }
+  }
+
+  if (depth !== 0) {
+    return false;
+  }
+
+  const features = [...value.matchAll(/\(([^()]*)\)/g)];
+
+  if (features.length === 0) {
+    return false;
+  }
+
+  return features.every((match) => {
+    const body = match[1].trim();
+
+    if (body.length === 0) {
+      return false;
+    }
+
+    if (!body.includes(':')) {
+      return true;
+    }
+
+    const [feature, ...rest] = body.split(':');
+    const expectedValue = rest.join(':').trim();
+
+    return /^[a-z][a-z0-9-]*$/i.test(feature.trim()) && expectedValue.length > 0;
+  });
+}
+
+/**
+ * Checks keys of a plain object against an allowlist, reporting unknown fields deterministically.
+ */
+function collectUnknownFields(object, allowedFields, fieldPrefix, issue) {
+  for (const key of Object.keys(object)) {
+    if (!allowedFields.includes(key)) {
+      issue(`${fieldPrefix}.${key}`, `Unknown field "${key}"`, 'ERR_UNKNOWN_FIELD');
+    }
+  }
+}
+
 /**
  * Reads and parses the manifest JSON without validating its contents.
  */
@@ -70,6 +154,12 @@ export function readManifest({ manifestPath = WORKSPACE_PATHS.manifest } = {}) {
     throw new ManifestError(`Unable to read manifest at ${manifestPath}: ${error.message}`, {
       code: 'ERR_MANIFEST_READ',
       cause: error,
+    });
+  }
+
+  if (rawText.trim().length === 0) {
+    throw new ManifestError(`Manifest at ${manifestPath} is empty`, {
+      code: 'ERR_MANIFEST_EMPTY',
     });
   }
 
@@ -100,6 +190,18 @@ export function validateManifest(
   manifest,
   { root = WORKSPACE_ROOT, checkFiles = true, checkReadme = true } = {},
 ) {
+  if (typeof root !== 'string' || root.trim().length === 0) {
+    throw new WorkspaceError('Workspace root must be a non-empty string', {
+      code: ERROR_CODES.INVALID_ROOT,
+    });
+  }
+
+  if (typeof checkFiles !== 'boolean' || typeof checkReadme !== 'boolean') {
+    throw new WorkspaceError('Validation options checkFiles and checkReadme must be booleans', {
+      code: ERROR_CODES.INVALID_OPTIONS,
+    });
+  }
+
   const issues = [];
   const issue = (field, message, code = 'ERR_INVALID_MANIFEST') => {
     issues.push({ code, field, message });
@@ -108,6 +210,12 @@ export function validateManifest(
   if (!isPlainObject(manifest)) {
     issue('manifest', 'Manifest root must be a JSON object', 'ERR_INVALID_MANIFEST');
     return issues;
+  }
+
+  for (const key of Object.keys(manifest)) {
+    if (!MANIFEST_FIELDS.includes(key)) {
+      issue(key, `Unknown manifest field "${key}"`, 'ERR_UNKNOWN_FIELD');
+    }
   }
 
   if (!isNonEmptyString(manifest.name)) {
