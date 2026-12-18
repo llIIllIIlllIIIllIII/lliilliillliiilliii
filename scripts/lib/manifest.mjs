@@ -524,30 +524,48 @@ export function validateManifest(
 
         if (readmeBinding.ignore !== undefined && typeof readmeBinding.ignore !== 'boolean') {
           issue(
-            `${assetField}.readme.anchor`,
-            'README anchor must be an absolute http(s) URL',
+            `${assetField}.readme.ignore`,
+            'readme.ignore must be a boolean',
             'ERR_INVALID_README_BINDING',
           );
         }
 
-        if (!isNonEmptyString(readmeBinding.alt)) {
-          issue(
-            `${assetField}.readme.alt`,
-            'README alt text must be a non-empty string',
-            'ERR_INVALID_README_BINDING',
-          );
-        }
+        if (ignored) {
+          if (!isNonEmptyString(readmeBinding.ignoreReason)) {
+            issue(
+              `${assetField}.readme.ignoreReason`,
+              'Assets marked readme.ignore must explain why via readme.ignoreReason',
+              'ERR_INVALID_README_BINDING',
+            );
+          }
+        } else {
+          if (!isNonEmptyString(readmeBinding.anchor) || !isHttpUrl(readmeBinding.anchor)) {
+            issue(
+              `${assetField}.readme.anchor`,
+              'README anchor must be an absolute http(s) URL',
+              'ERR_INVALID_README_BINDING',
+            );
+          }
 
-        if (
-          typeof readmeBinding.width !== 'string' ||
-          !README_WIDTH_PATTERN.test(readmeBinding.width) ||
-          Number.parseFloat(readmeBinding.width) <= 0
-        ) {
-          issue(
-            `${assetField}.readme.width`,
-            'README width must be a positive percentage or pixel length',
-            'ERR_INVALID_README_BINDING',
-          );
+          if (!isNonEmptyString(readmeBinding.alt)) {
+            issue(
+              `${assetField}.readme.alt`,
+              'README alt text must be a non-empty string',
+              'ERR_INVALID_README_BINDING',
+            );
+          }
+
+          if (
+            typeof readmeBinding.width !== 'string' ||
+            !README_WIDTH_PATTERN.test(readmeBinding.width) ||
+            Number.parseFloat(readmeBinding.width) <= 0
+          ) {
+            issue(
+              `${assetField}.readme.width`,
+              'README width must be a positive percentage or pixel length',
+              'ERR_INVALID_README_BINDING',
+            );
+          }
         }
       }
 
