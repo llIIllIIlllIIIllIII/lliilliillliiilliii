@@ -35,7 +35,13 @@ export function prepareAssetOutputs(options = {}) {
   const rootDir = path.resolve(root);
   const seenFilenames = new Set();
 
-  return renderAllAssets().map((asset) => {
+  const outputs = renderAllAssets().map((asset, index) => {
+    if (typeof asset?.content !== 'string' || asset.content.trim().length === 0) {
+      throw new AssetBuildError(`Rendered asset #${index} has empty SVG content`, {
+        code: 'ERR_INVALID_BUILD_OUTPUT',
+      });
+    }
+
     const filename = assertSvgFilename(asset.filename);
 
     if (seenFilenames.has(filename)) {
@@ -71,6 +77,11 @@ export function prepareAssetOutputs(options = {}) {
       targetPath,
     });
   });
+
+  // Sort by filename with code-unit comparison so output order is platform-independent.
+  return outputs.sort((left, right) =>
+    left.filename === right.filename ? 0 : left.filename < right.filename ? -1 : 1,
+  );
 }
 
 function classifyOutput(output) {
@@ -78,7 +89,17 @@ function classifyOutput(output) {
     return 'missing';
   }
 
-  const existing = readFileSync(output.targetPath, 'utf8');
+  let existing;
+
+  try {
+    existing = readFileSync(output.targetPath, 'utf8');
+  } catch (error) {
+    throw new AssetBuildError(`Unable to read existing asset ${output.filename}: ${error.message}`, {
+      code: 'ERR_ASSET_READ',
+      cause: error,
+    });
+  }
+
   return existing === output.content ? 'unchanged' : 'outdated';
 }
 
@@ -86,7 +107,21 @@ function classifyOutput(output) {
  * Builds all root-level SVG assets from the templates in `src/svgs/`.
  * When `check` is true, no files are written and drift is reported instead.
  */
-export function buildAssets({ root = WORKSPACE_ROOT, check = false } = {}) {
+export function buildAssets(options = {}) {
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new AssetBuildError('Build options must be an object', {
+      code: 'ERR_INVALID_BUILD_OUTPUT',
+    });
+  }
+
+  const { root = WORKSPACE_ROOT, check = false } = options;
+
+  if (typeof check !== 'boolean') {
+    throw new AssetBuildError('Build check option must be a boolean', {
+      code: 'ERR_INVALID_BUILD_OUTPUT',
+    });
+  }
+
   const outputs = prepareAssetOutputs({ root });
   const results = [];
 
