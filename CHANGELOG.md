@@ -2,6 +2,26 @@
 
 All notable changes to this repository are documented here. Dates use the project timezone (Asia/Shanghai).
 
+## 2026-12-18
+
+### Added
+
+- Added `scripts/lib/validate-readme.mjs` (`parseReadmeReferences()`, `validateReadmeReferences()`, `resolveSvgReference()`) to parse README `<img>`/`<source>`/`<picture>`/`<a>` tags with 1-based `line:column` coordinates, detect orphan or non-canonical `./*.svg` references, and validate `alt`/`width`/`href` bindings.
+- Added dark/light card theme pairing checks: card assets must render inside a `<picture>` with matching `media` `<source>` elements for every declared theme and a fallback `<img>` pointing at `defaultTheme`; violations report `ERR_THEME_PAIR_INCOMPLETE` with the README location.
+- Added `scripts/lib/validate-manifest.mjs` (`validateThemePairing()`, `summarizeThemePairs()`, `REQUIRED_THEME_PAIRS`) to require both `dark` and `light` themes, paired card variants sharing one filename stem, and to summarize pair completeness for reports.
+- Added `readme.ignore` / `readme.ignoreReason` manifest binding support: ignored assets skip README binding requirements, require a reason, and report `ERR_README_IGNORED_REFERENCE` when stale README references remain; `profile.manifest.json` now declares `"ignore": false` explicitly on every asset.
+- Added `tests/validate-readme.test.mjs` covering README reference parsing, picture pairing, media mismatches, orphan/non-canonical references, ignored assets, theme pair validation, report summaries, and location formatting.
+
+### Changed
+
+- `formatIssue()` in `scripts/lib/errors.mjs` now renders file locations as `[code] field (file:line:column): message`, and `ERROR_CODES` gained the README and theme-pair error codes.
+- `validateManifest()` now delegates README checks to `validateReadmeReferences()` and card stem/theme pairing to `validateThemePairing()`, removing duplicated inline regex helpers from `scripts/lib/manifest.mjs`.
+- `validateAssets()` reports `themePairs` and a `readme` summary (`referenceCount`, `pictureCount`, `anchorCount`) and the CLI success line now includes theme-pair and README reference counts.
+
+### Documentation
+
+- Documented README reference parsing, dark/light `<picture>` pairing rules, `readme.ignore` / `ignoreReason`, new error codes, and `file:line:column` issue formatting in `README.md`.
+
 ## 2026-12-17
 
 ### Added

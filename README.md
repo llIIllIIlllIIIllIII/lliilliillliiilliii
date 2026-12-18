@@ -54,7 +54,7 @@
 - `themes` 声明主题顺序与对应的 `prefers-color-scheme` 媒体查询，`defaultTheme` 指定回退主题（当前为 `dark`）。
 - `hero` 与 `contact` 使用 `variants.default`；三张项目卡片必须同时提供 `variants.dark` 与 `variants.light`，且成对文件共享同一文件名主干。
 - 每个变体声明工作区相对路径、正整数 `width` / `height`；校验时会与 SVG 根元素的 `viewBox`、尺寸和 `aria-label` 对照。
-- 每个资产的 `readme` 记录锚点链接、替代文本与展示宽度；README 中出现的所有 `./*.svg` 引用也必须已在清单中声明。
+- 每个资产的 `readme` 记录锚点链接、替代文本与展示宽度；README 中出现的所有 `./*.svg` 引用也必须已在清单中声明。`readme.ignore: false` 显式声明该资产需要在 README 中展示；若某资产暂不在 README 展示，可设置 `"ignore": true` 并补充非空的 `ignoreReason`，校验器会跳过它的引用检查，同时拒绝 README 中残留的引用。
 - 顶层 `svg` 策略声明 SVG 命名空间、期望 `role` 与必需根属性（默认 `xmlns`、`width`、`height`、`viewBox`、`role`、`aria-label`）。
 
 ### 资产校验
