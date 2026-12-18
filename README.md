@@ -59,9 +59,18 @@
 
 ### 资产校验
 
-`scripts/lib/validate-svg.mjs` 提供 `validateSvgText()` 与 `validateSvgFile()`，校验 SVG 标签闭合、文件是否存在，以及必需属性、尺寸、`viewBox`、`role` 与 `aria-label` 是否与清单一致；`scripts/lib/errors.mjs` 统一定义错误码与 `WorkspaceError`。
+`scripts/lib/validate-svg.mjs` 提供 `validateSvgText()` 与 `validateSvgFile()`，校验 SVG 标签闭合、文件是否存在，以及必需属性、尺寸、`viewBox`、`role` 与 `aria-label` 是否与清单一致；`scripts/lib/errors.mjs` 统一定义错误码与 `WorkspaceError`，带位置的 issue 会格式化为 `[错误码] 字段 (文件:行:列): 说明`。
 
-`scripts/validate-assets.mjs`（即 `npm run validate`）汇总清单结构、SVG 文件与 README 引用校验结果，逐条输出 `[错误码] 字段: 说明`。校验通过返回退出码 `0`，发现缺失或非法输入返回 `1`，命令行参数错误返回 `2`。可用参数：`--root <dir>`、`--manifest <file>`、`--no-readme`、`--help`。
+`scripts/lib/validate-readme.mjs` 提供 `parseReadmeReferences()` 与 `validateReadmeReferences()`：解析 README 中的 `<img>`、`<source>`、`<picture>` 与 `<a>` 标签并记录 `行:列` 位置，检查以下完整性规则：
+
+- README 中每个 SVG 引用必须是规范的 `./` 相对路径，且已在清单中声明，否则报告 `ERR_README_ORPHAN` 并定位到具体行/列；
+- 未标记 `readme.ignore` 的资产必须被 README 引用，且 `alt`、`width` 与锚点 `href` 与清单一致；
+- 卡片资产必须成对出现：`<picture>` 内同时包含 `dark` 与 `light` 两个 `<source media="...">`，回退 `<img>` 指向 `defaultTheme`（当前为 `dark`），缺失或错配会报告 `ERR_THEME_PAIR_INCOMPLETE`；
+- 标记 `readme.ignore: true` 的资产不应再出现在 README 中，残留引用会报告 `ERR_README_IGNORED_REFERENCE`。
+
+`scripts/lib/validate-manifest.mjs` 提供 `validateThemePairing()` 与 `summarizeThemePairs()`，校验清单 `themes` 必须同时声明 `dark` 与 `light`、每张卡片都具备成对的暗色/亮色变体且共享同一文件名主干，并输出卡片主题配对摘要。
+
+`scripts/validate-assets.mjs`（即 `npm run validate`）汇总清单结构、SVG 文件与 README 引用校验结果，逐条输出 `[错误码] 字段: 说明`（README 相关问题附带 `(README.md:行:列)`）。校验通过返回退出码 `0`，发现缺失或非法输入返回 `1`，命令行参数错误返回 `2`。可用参数：`--root <dir>`、`--manifest <file>`、`--no-readme`（跳过 README 引用与主题配对检查）、`--help`。
 
 ### SVG 源模板
 
@@ -81,7 +90,7 @@
 ```bash
 npm run build        # 从 src/svgs/ 重新生成根目录的 8 个 SVG 并校验输出
 npm run build:check  # 只校验根目录 SVG 是否与模板一致，不写入文件
-npm run validate     # 校验清单结构、SVG 文件/属性/XML 与 README 引用关系（scripts/validate-assets.mjs）
+npm run validate     # 校验清单结构、SVG 文件/属性/XML、README 引用与暗色/亮色主题配对（scripts/validate-assets.mjs）
 npm test             # 运行单元测试
 npm run check        # 依次执行 validate、build:check 与 test
 ```
