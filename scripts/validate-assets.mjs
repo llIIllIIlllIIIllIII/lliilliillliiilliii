@@ -185,9 +185,41 @@ export function validateAssets({
     summary: {
       assetCount: assets.length,
       svgCount,
+      themePairCount: themePairs.length,
+      completeThemePairCount: themePairs.filter((pair) => pair.complete).length,
+      readmeReferenceCount: readme?.referenceCount ?? 0,
+      readmePictureCount: readme?.pictureCount ?? 0,
       issueCount: issues.length,
     },
   };
+}
+
+function summarizeReadme(manifest, { root, checkReadme }) {
+  if (!checkReadme || typeof manifest?.readme !== 'string' || manifest.readme.trim().length === 0) {
+    return null;
+  }
+
+  try {
+    const readmePath = resolveWorkspacePath(manifest.readme, { root });
+
+    if (!existsSync(readmePath)) {
+      return null;
+    }
+
+    const parsed = parseReadmeReferences(readFileSync(readmePath, 'utf8'), {
+      file: manifest.readme,
+    });
+
+    return {
+      readmePath: manifest.readme,
+      referenceCount: parsed.references.length,
+      pictureCount: parsed.pictures.length,
+      anchorCount: parsed.anchors.length,
+    };
+  } catch {
+    // Unreadable or invalid README paths are reported by validateManifest().
+    return null;
+  }
 }
 
 function requireOptionValue(argv, index, flag) {
@@ -301,7 +333,7 @@ export function runValidateCli(
   }
 
   stdout.write(
-    `Validated ${result.summary.assetCount} assets (${result.summary.svgCount} SVG files) and README references against ${result.manifestPath}.\n`,
+    `Validated ${result.summary.assetCount} assets (${result.summary.svgCount} SVG files), ${result.summary.completeThemePairCount}/${result.summary.themePairCount} dark/light theme pairs, and ${result.summary.readmeReferenceCount} README references against ${result.manifestPath}.\n`,
   );
   return 0;
 }
