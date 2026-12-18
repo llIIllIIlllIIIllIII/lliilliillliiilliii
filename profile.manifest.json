@@ -131,7 +131,8 @@
       "readme": {
         "anchor": "https://github.com/lliilliillliiilliii",
         "alt": "想聊聊，或者一起做点什么？",
-        "width": "100%"
+        "width": "100%",
+        "ignore": false
       }
     }
   ]

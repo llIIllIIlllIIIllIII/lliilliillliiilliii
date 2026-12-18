@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -9,6 +10,8 @@ import {
 } from './lib/errors.mjs';
 import { ManifestError, readManifest, validateManifest } from './lib/manifest.mjs';
 import { MANIFEST_FILE, WORKSPACE_ROOT, resolveWorkspacePath } from './lib/paths.mjs';
+import { parseReadmeReferences } from './lib/validate-readme.mjs';
+import { summarizeThemePairs } from './lib/validate-manifest.mjs';
 import { resolveSvgPolicy, validateSvgFile } from './lib/validate-svg.mjs';
 
 export const CLI_USAGE = `Usage: node scripts/validate-assets.mjs [options]
