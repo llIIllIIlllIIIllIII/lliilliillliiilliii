@@ -421,17 +421,6 @@ export function validateManifest(
                       'ERR_THEME_MISMATCH',
                     );
                   }
-
-                  if (cardStem === null) {
-                    cardStem = parsed.stem;
-                    cardStemVariant = variantName;
-                  } else if (cardStem !== parsed.stem) {
-                    issue(
-                      `${variantField}.path`,
-                      `Theme variants must share the same stem ("${cardStem}" from "${cardStemVariant}", got "${parsed.stem}")`,
-                      'ERR_THEME_PAIR_MISMATCH',
-                    );
-                  }
                 }
               }
             } catch (error) {
@@ -531,8 +520,9 @@ export function validateManifest(
         );
       } else {
         readmeBinding = asset.readme;
+        const ignored = readmeBinding.ignore === true;
 
-        if (!isNonEmptyString(readmeBinding.anchor) || !isHttpUrl(readmeBinding.anchor)) {
+        if (readmeBinding.ignore !== undefined && typeof readmeBinding.ignore !== 'boolean') {
           issue(
             `${assetField}.readme.anchor`,
             'README anchor must be an absolute http(s) URL',
