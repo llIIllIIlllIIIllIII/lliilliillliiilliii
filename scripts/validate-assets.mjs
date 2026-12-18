@@ -17,12 +17,14 @@ import { resolveSvgPolicy, validateSvgFile } from './lib/validate-svg.mjs';
 export const CLI_USAGE = `Usage: node scripts/validate-assets.mjs [options]
 
 Validates profile.manifest.json structure, referenced SVG file existence,
-SVG XML well-formedness, required root attributes, and metadata consistency.
+SVG XML well-formedness, required root attributes, metadata consistency,
+README img/source references, and dark/light card theme pairing.
+Errors pointing at README content include file:line:column locations.
 
 Options:
   --root <dir>        Workspace root containing the manifest and SVG assets
   --manifest <file>   Explicit manifest file path (defaults to <root>/${MANIFEST_FILE})
-  --no-readme         Skip README reference checks
+  --no-readme         Skip README reference and theme-pair checks
   --help, -h          Show this help text`;
 
 function isPlainObject(value) {
@@ -100,6 +102,9 @@ export function validateAssets({
         manifest: null,
         root: rootDir,
         manifestPath: resolvedManifestPath,
+        policy: null,
+        themePairs: [],
+        readme: null,
         issues,
         summary: { assetCount: 0, svgCount: 0, issueCount: issues.length },
       };
