@@ -572,6 +572,7 @@ export function validateManifest(
       if (isPlainObject(variants)) {
         readmeExpectations.push({
           field: assetField,
+          id: idValid ? asset.id : null,
           kind: asset.kind,
           readme: readmeBinding,
           variants: Object.entries(variants)
@@ -607,86 +608,15 @@ export function validateManifest(
   }
 
   if (readmeText !== null) {
-    const referencedSvgPaths = new Set();
+    const themes = themeNames.map((name) => ({ name, media: mediaByTheme.get(name) }));
+    const readmeResult = validateReadmeReferences(readmeText, {
+      file: manifest.readme,
+      expectations: readmeExpectations,
+      themes,
+      defaultTheme: manifest.defaultTheme,
+    });
 
-    for (const match of readmeText.matchAll(
-      /(?<![\w-])(?:src|srcset)\s*=\s*(["'])\.\/([^"']+\.svg)\1/g,
-    )) {
-      referencedSvgPaths.add(match[2]);
-    }
-
-    for (const expectation of readmeExpectations) {
-      const binding = expectation.readme;
-
-      if (binding) {
-        if (isNonEmptyString(binding.alt)) {
-          const imgTag = findImgTagWithAlt(readmeText, binding.alt);
-
-          if (!imgTag) {
-            issue(
-              `${expectation.field}.readme.alt`,
-              `README.md is missing alt="${binding.alt}"`,
-              'ERR_README_REFERENCE',
-            );
-          } else if (
-            typeof binding.width === 'string' &&
-            README_WIDTH_PATTERN.test(binding.width) &&
-            Number.parseFloat(binding.width) > 0 &&
-            !attributeValuePattern('width', binding.width).test(imgTag)
-          ) {
-            issue(
-              `${expectation.field}.readme.width`,
-              `README.md <img alt="${binding.alt}"> is missing width="${binding.width}"`,
-              'ERR_README_REFERENCE',
-            );
-          }
-        }
-
-        if (isNonEmptyString(binding.anchor) && isHttpUrl(binding.anchor)) {
-          const anchorPattern = attributeValuePattern('href', binding.anchor);
-
-          if (!anchorPattern.test(readmeText)) {
-            issue(
-              `${expectation.field}.readme.anchor`,
-              `README.md is missing href="${binding.anchor}"`,
-              'ERR_README_REFERENCE',
-            );
-          }
-        }
-      }
-
-      for (const variant of expectation.variants) {
-        if (!hasSvgReference(readmeText, variant.path)) {
-          issue(
-            `${expectation.field}.variants.${variant.variantName}.path`,
-            `README.md does not reference ./${variant.path}`,
-            'ERR_README_REFERENCE',
-          );
-        }
-
-        if (expectation.kind === 'card') {
-          const media = mediaByTheme.get(variant.variantName);
-
-          if (isNonEmptyString(media) && !attributeValuePattern('media', media).test(readmeText)) {
-            issue(
-              `${expectation.field}.variants.${variant.variantName}`,
-              `README.md is missing media="${media}"`,
-              'ERR_README_REFERENCE',
-            );
-          }
-        }
-      }
-    }
-
-    for (const referencedPath of referencedSvgPaths) {
-      if (!manifestAssetPaths.has(referencedPath)) {
-        issue(
-          'readme',
-          `README.md references ./${referencedPath}, which is not declared in the manifest`,
-          'ERR_README_ORPHAN',
-        );
-      }
-    }
+    issues.push(...readmeResult.issues);
   }
 
   return issues;
