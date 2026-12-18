@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -11,7 +12,7 @@ import {
   renderHero,
 } from '../src/svgs/index.mjs';
 import { getCardProject } from '../src/svgs/cards.mjs';
-import { buildAssets, prepareAssetOutputs } from '../scripts/build-assets.mjs';
+import { buildAssets, AssetBuildError, prepareAssetOutputs } from '../scripts/build-assets.mjs';
 import { WORKSPACE_ROOT } from '../scripts/lib/paths.mjs';
 import { SvgParseError, validateSvgDocument } from '../scripts/lib/svg.mjs';
 
@@ -184,4 +185,59 @@ test('buildAssets check mode reports drift without modifying files', () => {
     assert.equal(readFileSync(heroPath, 'utf8'), '<svg>stale</svg>');
     assert.equal(existsSync(cardPath), false);
   });
+});
+
+test('prepareAssetOutputs returns outputs sorted by filename deterministically', () => {
+  const first = prepareAssetOutputs();
+  const second = prepareAssetOutputs();
+
+  assert.deepEqual(
+    first.map((entry) => entry.filename),
+    [...EXPECTED_FILENAMES].sort(),
+  );
+  assert.deepEqual(
+    first.map((entry) => entry.filename),
+    second.map((entry) => entry.filename),
+  );
+});
+
+test('buildAssets rejects invalid options and wraps write failures', () => {
+  assert.throws(
+    () => prepareAssetOutputs(null),
+    (error) => error instanceof AssetBuildError && error.code === 'ERR_INVALID_BUILD_OUTPUT',
+  );
+  assert.throws(
+    () => buildAssets(null),
+    (error) => error instanceof AssetBuildError && error.code === 'ERR_INVALID_BUILD_OUTPUT',
+  );
+  assert.throws(
+    () => buildAssets({ check: 'yes' }),
+    (error) => error instanceof AssetBuildError && error.code === 'ERR_INVALID_BUILD_OUTPUT',
+  );
+  assert.throws(
+    () => prepareAssetOutputs({ root: '   ' }),
+    (error) => error instanceof AssetBuildError && error.code === 'ERR_INVALID_ROOT',
+  );
+
+  withTempRoot((tempRoot) => {
+    const missingRoot = path.join(tempRoot, 'missing-dir');
+    assert.throws(
+      () => buildAssets({ root: missingRoot }),
+      (error) =>
+        error instanceof AssetBuildError &&
+        error.code === 'ERR_ASSET_WRITE' &&
+        /Unable to write asset profile-card-1-dark\.svg/.test(error.message),
+    );
+  });
+});
+
+test('build-assets CLI exits non-zero with a stable code for unknown arguments', () => {
+  const scriptPath = path.join(WORKSPACE_ROOT, 'scripts', 'build-assets.mjs');
+  const result = spawnSync(process.execPath, [scriptPath, '--bogus'], {
+    cwd: WORKSPACE_ROOT,
+    encoding: 'utf8',
+  });
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\[ERR_UNKNOWN_ARGUMENT\] Unknown argument: --bogus/);
 });
