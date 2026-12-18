@@ -280,6 +280,12 @@ export function validateManifest(
         return;
       }
 
+      for (const key of Object.keys(theme)) {
+        if (!THEME_FIELDS.includes(key)) {
+          issue(`${field}.${key}`, `Unknown theme field "${key}"`, 'ERR_UNKNOWN_FIELD');
+        }
+      }
+
       const nameValid =
         typeof theme.name === 'string' && isValidSlug(theme.name) && theme.name !== STATIC_VARIANT;
 
@@ -297,6 +303,12 @@ export function validateManifest(
 
       if (!isNonEmptyString(theme.media)) {
         issue(`${field}.media`, 'Theme media query must be a non-empty string', 'ERR_INVALID_THEME');
+      } else if (!isValidMediaQuery(theme.media)) {
+        issue(
+          `${field}.media`,
+          `Theme media query "${theme.media}" must be a balanced parenthesized media query`,
+          'ERR_INVALID_THEME_MEDIA',
+        );
       } else if (nameValid && !mediaByTheme.has(theme.name)) {
         mediaByTheme.set(theme.name, theme.media);
       }
@@ -336,6 +348,20 @@ export function validateManifest(
 
       const idValid = typeof asset.id === 'string' && isValidSlug(asset.id);
       const assetField = idValid ? `${field} (${asset.id})` : field;
+
+      for (const key of Object.keys(asset)) {
+        if (!ASSET_FIELDS.includes(key)) {
+          issue(`${assetField}.${key}`, `Unknown asset field "${key}"`, 'ERR_UNKNOWN_FIELD');
+        }
+      }
+
+      if (asset.kind !== 'card' && asset.order !== undefined) {
+        issue(
+          `${assetField}.order`,
+          `Only card assets may declare an order (${asset.kind} assets are un-ordered)`,
+          'ERR_INVALID_ASSET',
+        );
+      }
 
       if (!idValid) {
         issue(`${assetField}.id`, 'Asset id must be a lowercase slug', 'ERR_INVALID_ASSET');
@@ -454,6 +480,12 @@ export function validateManifest(
           if (!isPlainObject(variant)) {
             issue(variantField, 'Variant must be an object', 'ERR_INVALID_VARIANT');
             continue;
+          }
+
+          for (const key of Object.keys(variant)) {
+            if (!VARIANT_FIELDS.includes(key)) {
+              issue(`${variantField}.${key}`, `Unknown variant field "${key}"`, 'ERR_UNKNOWN_FIELD');
+            }
           }
 
           let normalizedPath = null;
@@ -629,6 +661,17 @@ export function validateManifest(
         );
       } else {
         readmeBinding = asset.readme;
+
+        for (const key of Object.keys(readmeBinding)) {
+          if (!README_BINDING_FIELDS.includes(key)) {
+            issue(
+              `${assetField}.readme.${key}`,
+              `Unknown readme field "${key}"`,
+              'ERR_UNKNOWN_FIELD',
+            );
+          }
+        }
+
         const ignored = readmeBinding.ignore === true;
 
         if (readmeBinding.ignore !== undefined && typeof readmeBinding.ignore !== 'boolean') {
