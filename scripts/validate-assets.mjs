@@ -106,7 +106,15 @@ export function validateAssets({
         themePairs: [],
         readme: null,
         issues,
-        summary: { assetCount: 0, svgCount: 0, issueCount: issues.length },
+        summary: {
+          assetCount: 0,
+          svgCount: 0,
+          themePairCount: 0,
+          completeThemePairCount: 0,
+          readmeReferenceCount: 0,
+          readmePictureCount: 0,
+          issueCount: issues.length,
+        },
       };
     }
 
@@ -162,12 +170,17 @@ export function validateAssets({
     }
   });
 
+  const themePairs = summarizeThemePairs(manifest);
+  const readme = summarizeReadme(manifest, { root: rootDir, checkReadme });
+
   return {
     ok: issues.length === 0,
     manifest,
     root: rootDir,
     manifestPath: resolvedManifestPath,
     policy,
+    themePairs,
+    readme,
     issues,
     summary: {
       assetCount: assets.length,
