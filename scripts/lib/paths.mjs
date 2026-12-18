@@ -61,6 +61,13 @@ export function assertSlug(value, label = 'Asset stem') {
 }
 
 /**
+ * Resolves a workspace root path and rejects blank or non-string values.
+ */
+export function normalizeRoot(root, label = 'Workspace root') {
+  return path.resolve(assertNonEmptyString(root, label));
+}
+
+/**
  * Normalizes a theme name from user input while rejecting invalid or reserved names.
  */
 export function normalizeThemeName(value) {
@@ -116,16 +123,23 @@ function getRelativeSegments(relativePath, label = 'Workspace relative path') {
     });
   }
 
-  if (posixPath.includes('\0')) {
-    throw new AssetPathError(`${label} must not contain null bytes`, {
+  if (posixPath.startsWith('/') || /^[a-zA-Z]:/.test(posixPath)) {
+    throw new AssetPathError(`${label} must be relative to the workspace root`, {
+      code: 'ERR_PATH_ABSOLUTE',
+      value: relativePath,
+    });
+  }
+
+  if (/[\u0000-\u001f\u007f]/.test(posixPath)) {
+    throw new AssetPathError(`${label} must not contain control characters`, {
       code: 'ERR_INVALID_PATH',
       value: relativePath,
     });
   }
 
-  if (posixPath.startsWith('/') || /^[a-zA-Z]:/.test(posixPath)) {
-    throw new AssetPathError(`${label} must be relative to the workspace root`, {
-      code: 'ERR_PATH_ABSOLUTE',
+  if (/[<>:"|?*]/.test(posixPath)) {
+    throw new AssetPathError(`${label} must not contain reserved path characters`, {
+      code: 'ERR_INVALID_PATH',
       value: relativePath,
     });
   }
@@ -153,6 +167,16 @@ function getRelativeSegments(relativePath, label = 'Workspace relative path') {
     });
   }
 
+  if (segments.some((segment) => segment !== segment.trim() || segment.endsWith('.'))) {
+    throw new AssetPathError(
+      `${label} segments must not contain surrounding whitespace or trailing dots`,
+      {
+        code: 'ERR_INVALID_PATH',
+        value: relativePath,
+      },
+    );
+  }
+
   return segments;
 }
 
@@ -160,7 +184,7 @@ function getRelativeSegments(relativePath, label = 'Workspace relative path') {
  * Resolves a workspace-relative path and guarantees that it cannot escape `root`.
  */
 export function resolveWorkspacePath(relativePath, { root = WORKSPACE_ROOT } = {}) {
-  const rootDir = path.resolve(assertNonEmptyString(root, 'Workspace root'));
+  const rootDir = normalizeRoot(root);
   const segments = getRelativeSegments(relativePath);
 
   return path.resolve(rootDir, ...segments);
