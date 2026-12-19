@@ -467,3 +467,81 @@ test('validate-assets CLI process exits non-zero for missing manifests', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /ERR_MANIFEST_READ/);
 });
+
+test('validateAssets reports empty manifests and unknown fields without throwing', () => {
+  withTempWorkspace((root) => {
+    writeFileSync(path.join(root, 'profile.manifest.json'), '  \n', 'utf8');
+
+    const result = validateAssets({ root, checkReadme: false });
+    assert.equal(result.ok, false);
+    assert.equal(result.manifest, null);
+    assert.equal(result.issues.length, 1);
+    assert.equal(result.issues[0].code, ERROR_CODES.MANIFEST_EMPTY);
+    assert.equal(result.issues[0].field, 'manifest');
+    assert.equal(result.summary.issueCount, 1);
+
+    const stdout = createCapture();
+    const stderr = createCapture();
+    assert.equal(
+      runValidateCli(['--root', root, '--no-readme'], { stdout, stderr }),
+      1,
+    );
+    assert.equal(stdout.read(), '');
+    assert.match(stderr.read(), /\[ERR_MANIFEST_EMPTY\] manifest:/);
+  });
+
+  withTempWorkspace((root) => {
+    editManifest(root, (manifest) => {
+      manifest.themes[0].media = '(prefers-color-scheme: dark';
+      manifest.assets[0].mystery = true;
+    });
+
+    const result = validateAssets({ root, checkReadme: false });
+    assert.equal(result.ok, false);
+    assert.ok(
+      result.issues.some(
+        (issue) => issue.code === ERROR_CODES.INVALID_THEME_MEDIA && issue.field === 'themes[0].media',
+      ),
+      result.issues.map(formatIssue).join('\n'),
+    );
+    assert.ok(
+      result.issues.some(
+        (issue) => issue.code === ERROR_CODES.UNKNOWN_FIELD && issue.field.includes('(hero).mystery'),
+      ),
+      result.issues.map(formatIssue).join('\n'),
+    );
+  });
+});
+
+test('validateAssets reports duplicate SVG ids and rejects invalid options', () => {
+  withTempWorkspace((root) => {
+    const cardPath = path.join(root, 'profile-card-1-dark.svg');
+    const svg = readFileSync(cardPath, 'utf8');
+    writeFileSync(
+      cardPath,
+      svg.replace('</svg>', '<g id="cardAccent_1_dark"/></svg>'),
+      'utf8',
+    );
+
+    const result = validateAssets({ root, checkReadme: false });
+    assert.equal(result.ok, false);
+    assert.ok(
+      result.issues.some(
+        (issue) =>
+          issue.code === ERROR_CODES.SVG_DUPLICATE_ID &&
+          issue.id === 'cardAccent_1_dark' &&
+          issue.field.includes('(card-1).variants.dark.path'),
+      ),
+      result.issues.map(formatIssue).join('\n'),
+    );
+  });
+
+  assert.throws(
+    () => validateAssets(null),
+    (error) => error instanceof WorkspaceError && error.code === ERROR_CODES.INVALID_OPTIONS,
+  );
+  assert.throws(
+    () => validateAssets({ checkReadme: 'no' }),
+    (error) => error instanceof WorkspaceError && error.code === ERROR_CODES.INVALID_OPTIONS,
+  );
+});

@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveAssetFile } from '../scripts/lib/paths.mjs';
-import { parseSvgMetadata, readSvgMetadata, SvgParseError } from '../scripts/lib/svg.mjs';
+import {
+  parseSvgMetadata,
+  findDuplicateSvgIds,
+  readSvgMetadata,
+  SvgParseError,
+  validateSvgDocument,
+} from '../scripts/lib/svg.mjs';
 
 function throwsSvgError(code) {
   return (error) => {
@@ -79,5 +85,34 @@ test('readSvgMetadata reports invalid paths and unreadable files', () => {
   assert.throws(
     () => readSvgMetadata(resolveAssetFile('tests/__missing__.svg')),
     throwsSvgError('ERR_SVG_READ'),
+  );
+});
+
+test('findDuplicateSvgIds reports repeated ids deterministically', () => {
+  assert.deepEqual(
+    findDuplicateSvgIds('<svg><g id="a"/><g id="b"/><rect id="a"/><clipPath id="b"/></svg>'),
+    [
+      { id: 'a', count: 2, elements: ['g', 'rect'] },
+      { id: 'b', count: 2, elements: ['g', 'clipPath'] },
+    ],
+  );
+  assert.deepEqual(findDuplicateSvgIds('<svg><g id="a"/></svg>'), []);
+  assert.deepEqual(findDuplicateSvgIds(''), []);
+});
+
+test('validateSvgDocument rejects duplicate ids, multiple roots, and leading content', () => {
+  const rootOpen = '<svg viewBox="0 0 10 10" width="10" height="10" role="img" aria-label="A">';
+
+  assert.throws(
+    () => validateSvgDocument(`${rootOpen}<g id="dup"/><rect id="dup"/></svg>`),
+    throwsSvgError('ERR_SVG_DUPLICATE_ID'),
+  );
+  assert.throws(
+    () => validateSvgDocument(`note ${rootOpen}</svg>`),
+    throwsSvgError('ERR_INVALID_SVG'),
+  );
+  assert.throws(
+    () => validateSvgDocument(`${rootOpen}</svg><svg></svg>`),
+    throwsSvgError('ERR_INVALID_SVG'),
   );
 });

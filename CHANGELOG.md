@@ -2,6 +2,31 @@
 
 All notable changes to this repository are documented here. Dates use the project timezone (Asia/Shanghai).
 
+## 2026-12-19
+
+### Added
+
+- Added strict manifest field allowlists: unknown keys on the root manifest, `themes[]`, `assets[]`, `variants`, and `readme` bindings now report `ERR_UNKNOWN_FIELD`; non-card assets declaring `order` report `ERR_INVALID_ASSET`.
+- Added theme media query validation (`isValidMediaQuery()`) reporting `ERR_INVALID_THEME_MEDIA` for unbalanced, empty, or control-character media queries, and a dedicated `ERR_MANIFEST_EMPTY` error for blank manifest files.
+- Added SVG duplicate element id detection via `findDuplicateSvgIds()` in `scripts/lib/svg.mjs` (reported as `ERR_SVG_DUPLICATE_ID`), plus rejection of multiple root elements and non-whitespace content before the root `<svg>` element.
+- Added `normalizeRoot()` and stricter workspace path rejection for control characters, Windows reserved characters (`< > : " | ? *`), surrounding whitespace in segments, and trailing-dot segments.
+- Added new stable error codes in `scripts/lib/errors.mjs`: `ERR_MANIFEST_EMPTY`, `ERR_INVALID_OPTIONS`, `ERR_UNKNOWN_FIELD`, `ERR_INVALID_THEME_MEDIA`, `ERR_SVG_DUPLICATE_ID`, `ERR_INVALID_BUILD_OUTPUT`, `ERR_ASSET_READ`, and `ERR_ASSET_WRITE`.
+
+### Changed
+
+- `prepareAssetOutputs()` now sorts outputs by filename using code-unit comparison so build order and `results` are deterministic across platforms; `buildAssets()` validates option shapes and wraps read/write failures with the failing filename and error code.
+- `AssetBuildError` now preserves `cause`, and the build CLI prints failures as `Asset build failed: [code] message`.
+- `validateAssets()` and `validateManifest()` now reject non-object options and non-boolean `checkFiles` / `checkReadme` flags with `ERR_INVALID_OPTIONS`, and reject blank workspace roots with `ERR_INVALID_ROOT`.
+- `validateThemePairing()` now safely ignores non-array `themeNames` input and deduplicates declared themes before checking dark/light pairing.
+
+### Tests
+
+- Extended `tests/manifest.test.mjs`, `tests/paths.test.mjs`, `tests/svg.test.mjs`, `tests/build-assets.test.mjs`, and `tests/validate-assets.test.mjs` with boundary cases for empty/malformed manifests, unknown fields, invalid media queries, duplicate SVG ids, multiple roots, leading content, invalid relative paths, invalid options, deterministic build ordering, write failures, and CLI unknown arguments.
+
+### Documentation
+
+- Documented manifest allowlists, media query rules, SVG duplicate id detection, deterministic build ordering, and new error codes in `README.md`.
+
 ## 2026-12-18
 
 ### Added
