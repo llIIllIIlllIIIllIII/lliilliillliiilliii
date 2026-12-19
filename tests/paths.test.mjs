@@ -13,6 +13,7 @@ import {
   buildThemedAssetName,
   isValidSlug,
   normalizeAssetPath,
+  normalizeRoot,
   normalizeThemeName,
   normalizeVariantName,
   parseAssetFilename,
@@ -211,4 +212,22 @@ test('theme variant filenames parse and round-trip with manifest themes', () => 
     () => parseAssetFilename('Profile-card-1-dark.svg', { themes }),
     throwsAssetPathError('ERR_INVALID_ASSET_NAME'),
   );
+});
+
+test('path validation rejects control characters, reserved names, and invalid roots', () => {
+  assert.throws(() => resolveWorkspacePath('profile\t.svg'), throwsAssetPathError('ERR_INVALID_PATH'));
+  assert.throws(() => resolveWorkspacePath('profile?.svg'), throwsAssetPathError('ERR_INVALID_PATH'));
+  assert.throws(
+    () => resolveWorkspacePath('folder /profile.svg'),
+    throwsAssetPathError('ERR_INVALID_PATH'),
+  );
+  assert.throws(
+    () => resolveWorkspacePath('folder/profile.svg.'),
+    throwsAssetPathError('ERR_INVALID_PATH'),
+  );
+  assert.throws(
+    () => resolveWorkspacePath('profile-hero.svg', { root: '' }),
+    throwsAssetPathError('ERR_INVALID_PATH'),
+  );
+  assert.equal(normalizeRoot('.'), path.resolve('.'));
 });

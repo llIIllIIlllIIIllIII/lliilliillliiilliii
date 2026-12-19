@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { ERROR_CODES } from '../scripts/lib/errors.mjs';
 import {
   ManifestError,
   ManifestValidationError,
@@ -204,5 +205,97 @@ test('readManifest reports missing manifest files with a stable error code', () 
       assert.equal(error.code, 'ERR_MANIFEST_READ');
       return true;
     },
+  );
+});
+
+function withTempManifestDir(callback) {
+  const tempDir = mkdtempSync(path.join(WORKSPACE_ROOT, 'tests', '.tmp-manifest-'));
+
+  try {
+    return callback(tempDir);
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+test('readManifest fails fast for empty, malformed, and non-object manifests', () => {
+  withTempManifestDir((tempDir) => {
+    const emptyPath = path.join(tempDir, 'empty.json');
+    writeFileSync(emptyPath, '  \n', 'utf8');
+    assert.throws(
+      () => readManifest({ manifestPath: emptyPath }),
+      (error) => {
+        assert.ok(error instanceof ManifestError);
+        assert.equal(error.code, 'ERR_MANIFEST_EMPTY');
+        return true;
+      },
+    );
+
+    const brokenPath = path.join(tempDir, 'broken.json');
+    writeFileSync(brokenPath, '{"name": ', 'utf8');
+    assert.throws(
+      () => readManifest({ manifestPath: brokenPath }),
+      (error) => error instanceof ManifestError && error.code === 'ERR_MANIFEST_PARSE',
+    );
+
+    const arrayPath = path.join(tempDir, 'array.json');
+    writeFileSync(arrayPath, '[]', 'utf8');
+    assert.throws(
+      () => readManifest({ manifestPath: arrayPath }),
+      (error) => error instanceof ManifestError && error.code === 'ERR_MANIFEST_PARSE',
+    );
+  });
+});
+
+test('validateManifest rejects unknown fields, invalid media queries, and invalid options', () => {
+  const unknown = cloneManifest();
+  unknown.unexpected = true;
+  unknown.themes[0].medium = '(prefers-color-scheme: dark)';
+  unknown.assets[0].extra = true;
+  unknown.assets[0].variants.default.quality = 'high';
+  unknown.assets[0].readme.tooltip = 'nope';
+
+  const unknownIssues = validateManifest(unknown, { checkFiles: false, checkReadme: false });
+  assert.deepEqual(
+    unknownIssues
+      .filter((issue) => issue.code === 'ERR_UNKNOWN_FIELD')
+      .map((issue) => issue.field),
+    [
+      'unexpected',
+      'themes[0].medium',
+      'assets[0] (hero).extra',
+      'assets[0] (hero).variants.default.quality',
+      'assets[0] (hero).readme.tooltip',
+    ],
+  );
+
+  const badMedia = cloneManifest();
+  badMedia.themes[0].media = 'prefers-color-scheme: dark';
+  const mediaIssues = validateManifest(badMedia, { checkFiles: false, checkReadme: false });
+  assert.ok(
+    mediaIssues.some(
+      (issue) =>
+        issue.code === 'ERR_INVALID_THEME_MEDIA' && issue.field === 'themes[0].media',
+    ),
+    issueSummary(mediaIssues),
+  );
+
+  const badOrder = cloneManifest();
+  badOrder.assets[0].order = 1;
+  const orderIssues = validateManifest(badOrder, { checkFiles: false, checkReadme: false });
+  assert.ok(
+    orderIssues.some(
+      (issue) => issue.code === 'ERR_INVALID_ASSET' && issue.field.includes('(hero).order'),
+    ),
+    issueSummary(orderIssues),
+  );
+
+  assert.throws(
+    () => validateManifest(manifest, { root: '' }),
+    (error) => error.code === ERROR_CODES.INVALID_ROOT,
+  );
+  assert.throws(
+    () => validateManifest(manifest, { checkFiles: 'yes' }),
+    (error) => error.code === ERROR_CODES.INVALID_OPTIONS,
   );
 });
