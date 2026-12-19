@@ -96,8 +96,13 @@
 npm run build        # 从 src/svgs/ 重新生成根目录的 8 个 SVG 并校验输出
 npm run build:check  # 只校验根目录 SVG 是否与模板一致，不写入文件
 npm run validate     # 校验清单结构、SVG 文件/属性/XML、README 引用与暗色/亮色主题配对（scripts/validate-assets.mjs）
-npm test             # 运行单元测试
+npm test             # 运行全部单元测试（node --test）
+npm run test:fixtures  # 仅运行 tests/fixtures/ 夹具驱动的校验与 CLI 测试
 npm run check        # 依次执行 validate、build:check 与 test
 ```
+
+### 测试与夹具
+
+单元测试基于 Node.js 内置测试运行器（`node --test`），无需第三方依赖。`tests/fixtures/` 提供 9 个最小化工作区夹具，覆盖合法 manifest、缺失 SVG 文件、损坏 SVG、断裂 README 引用、缺失暗/亮主题配对、空 manifest、空配置对象、非法 JSON 与缺失 manifest 等场景；`tests/fixtures.test.mjs` 对每个夹具断言错误码、错误消息、README 行列位置与 CLI 退出码（`0` 合法、`1` 校验失败、`2` 参数错误），并验证构建脚本的选项错误与 `--check` 行为。夹具清单与预期结果见 `tests/fixtures/README.md`。需要改动文件的用例通过 `tests/helpers/fixtures.mjs` 的 `withFixtureCopy()` 复制到 `tests/` 下的临时目录并在结束后清理，不会污染已提交的夹具。
 
 修改视觉样式或文案时，先编辑 `src/svgs/` 下对应模板，再运行 `npm run build` 更新根目录 SVG，最后执行 `npm run check`。新增或替换卡片时，先更新清单中的 `order`、项目文案与变体路径，并在 `src/svgs/cards.mjs` 的 `CARD_PROJECTS` 中加入同序号条目，再运行 `npm run build` 与 `npm run check`。
