@@ -11,6 +11,9 @@ All notable changes to this repository are documented here. Dates use the projec
 - Added SVG duplicate element id detection via `findDuplicateSvgIds()` in `scripts/lib/svg.mjs` (reported as `ERR_SVG_DUPLICATE_ID`), plus rejection of multiple root elements and non-whitespace content before the root `<svg>` element.
 - Added `normalizeRoot()` and stricter workspace path rejection for control characters, Windows reserved characters (`< > : " | ? *`), surrounding whitespace in segments, and trailing-dot segments.
 - Added new stable error codes in `scripts/lib/errors.mjs`: `ERR_MANIFEST_EMPTY`, `ERR_INVALID_OPTIONS`, `ERR_UNKNOWN_FIELD`, `ERR_INVALID_THEME_MEDIA`, `ERR_SVG_DUPLICATE_ID`, `ERR_INVALID_BUILD_OUTPUT`, `ERR_ASSET_READ`, and `ERR_ASSET_WRITE`.
+- Added `tests/fixtures/` with nine minimal workspace fixtures (`valid`, `missing-svg`, `corrupt-svg`, `broken-readme`, `missing-theme-pair`, `empty-manifest`, `empty-config`, `invalid-json`, `missing-manifest`) plus `tests/fixtures/README.md` documenting each scenario and expected error codes.
+- Added `tests/helpers/fixtures.mjs` (`fixtureDir()`, `readFixtureFile()`, `withFixtureCopy()`, `withTempDir()`, `runValidateCli()`, `runBuildCli()`) for fixture-backed tests and child-process CLI exit assertions.
+- Added the `npm run test:fixtures` script to `package.json` for running only the fixture-driven suite.
 
 ### Changed
 
@@ -22,10 +25,12 @@ All notable changes to this repository are documented here. Dates use the projec
 ### Tests
 
 - Extended `tests/manifest.test.mjs`, `tests/paths.test.mjs`, `tests/svg.test.mjs`, `tests/build-assets.test.mjs`, and `tests/validate-assets.test.mjs` with boundary cases for empty/malformed manifests, unknown fields, invalid media queries, duplicate SVG ids, multiple roots, leading content, invalid relative paths, invalid options, deterministic build ordering, write failures, and CLI unknown arguments.
+- Added `tests/fixtures.test.mjs` asserting error codes, messages, README `line:column` locations, and CLI exit statuses for every fixture: valid workspace (`0`), missing SVG (`ERR_ASSET_FILE_MISSING`), corrupt SVG (`ERR_SVG_XML_INVALID`), broken README (`ERR_README_REFERENCE`, `ERR_THEME_PAIR_INCOMPLETE`, `ERR_README_ORPHAN`), missing theme pair (`ERR_THEME_PAIR_INCOMPLETE`, `ERR_MISSING_VARIANT`), empty manifest (`ERR_MANIFEST_EMPTY`), empty config object, invalid JSON (`ERR_MANIFEST_PARSE`), missing manifest (`ERR_MANIFEST_READ`), invalid CLI arguments (`2`), `--help` (`0`), and build option/`--check` behavior.
 
 ### Documentation
 
 - Documented manifest allowlists, media query rules, SVG duplicate id detection, deterministic build ordering, and new error codes in `README.md`.
+- Documented the fixture-driven test workflow, `npm run test:fixtures`, fixture inventory, and error/exit-code assertions in `README.md`.
 
 ## 2026-12-18
 
