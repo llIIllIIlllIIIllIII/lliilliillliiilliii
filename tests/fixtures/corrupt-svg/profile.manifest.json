@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "name": "fixture-profile",
+  "readme": "README.md",
+  "themes": [
+    {
+      "name": "dark",
+      "media": "(prefers-color-scheme: dark)"
+    },
+    {
+      "name": "light",
+      "media": "(prefers-color-scheme: light)"
+    }
+  ],
+  "defaultTheme": "dark",
+  "svg": {
+    "namespace": "http://www.w3.org/2000/svg",
+    "role": "img",
+    "requiredAttributes": ["xmlns", "width", "height", "viewBox", "role", "aria-label"]
+  },
+  "assets": [
+    {
+      "id": "hero",
+      "kind": "hero",
+      "title": "Fixture Hero",
+      "ariaLabel": "Fixture Hero",
+      "variants": {
+        "default": {
+          "path": "fixture-hero.svg",
+          "width": 100,
+          "height": 40
+        }
+      },
+      "readme": {
+        "anchor": "https://example.com/",
+        "alt": "Fixture Hero",
+        "width": "100%",
+        "ignore": false
+      }
+    },
+    {
+      "id": "card-1",
+      "kind": "card",
+      "order": 1,
+      "title": "Fixture Card",
+      "tagline": "Pair fixture card",
+      "ariaLabel": "Fixture Card",
+      "variants": {
+        "dark": {
+          "path": "fixture-card-1-dark.svg",
+          "width": 100,
+          "height": 50
+        },
+        "light": {
+          "path": "fixture-card-1-light.svg",
+          "width": 100,
+          "height": 50
+        }
+      },
+      "readme": {
+        "anchor": "https://example.com/card",
+        "alt": "Fixture Card",
+        "width": "50%",
+        "ignore": false
+      }
+    },
+    {
+      "id": "contact",
+      "kind": "contact",
+      "title": "Fixture Contact",
+      "ariaLabel": "Fixture Contact",
+      "variants": {
+        "default": {
+          "path": "fixture-contact.svg",
+          "width": 100,
+          "height": 30
+        }
+      },
+      "readme": {
+        "anchor": "https://example.com/contact",
+        "alt": "Fixture Contact",
+        "width": "80%",
+        "ignore": false
+      }
+    }
+  ]
+}
