@@ -12,6 +12,7 @@
     "build:check": "node scripts/build-assets.mjs --check",
     "validate": "node scripts/validate-assets.mjs",
     "test": "node --test",
+    "test:fixtures": "node --test tests/fixtures.test.mjs",
     "check": "npm run validate && npm run build:check && npm test"
   }
 }
